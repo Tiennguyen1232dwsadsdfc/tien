@@ -499,7 +499,7 @@ function toggleScanBM() {
   if (!bs.length) { showNotice('Chưa có danh sách BM để quét.', true); return; }
   const missing = bs.filter(b => b.limitSource !== 'scan');
   const ids = (missing.length ? missing : bs).map(b => b.id);
-  if (!confirm(`Quét ${ids.length} BM${missing.length && missing.length < bs.length ? ' (chưa có giới hạn)' : ''}?\n\nLần đầu tiện ích mở NGẦM 1 trang Cài đặt doanh nghiệp (tab nền, không chuyển tab của bạn) để học cách Facebook lấy "Giới hạn tạo tài khoản quảng cáo"; các BM còn lại được hỏi thẳng bằng request ngầm, không mở trang (~1–2 giây/BM).\n\nCó thể bấm nút lần nữa để dừng.`)) return;
+  if (!confirm(`Quét ${ids.length} BM${missing.length && missing.length < bs.length ? ' (chưa có giới hạn)' : ''}?\n\nTiện ích tải ngầm mã nguồn trang Cài đặt doanh nghiệp của từng BM (6 BM cùng lúc, không mở tab) để đọc "Giới hạn tạo tài khoản quảng cáo". Bảng cập nhật ngay khi đọc được.\n\nCó thể bấm nút lần nữa để dừng.`)) return;
   chrome.runtime.sendMessage({ type: 'scanBM', ids }, () => void chrome.runtime.lastError);
 }
 // Tự hỏi ngầm giới hạn cho các BM chưa có (khi đã học được request) — 1 lần mỗi lần mở bảng.

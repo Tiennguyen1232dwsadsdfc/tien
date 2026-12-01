@@ -468,11 +468,12 @@ function onBmProbe(p, tabId) {
 // Ứng viên request theo BM (trong bộ nhớ): mọi phản hồi có khóa "*limit*" trên trang Cài đặt,
 // để khi giao diện cho biết số thật thì đối chiếu -> học đúng khóa + request.
 const BM_CANDS = {};
+const BM_INLINE_KEY_DEFAULT = 'ad_account_creation_limit';
 async function onBmProbeNow(p, tabId) {
   if (!p || !Array.isArray(p.keys)) return null;
   const bid = p.bid || p.vbid || null;
   const { bmLimits = {}, bmProbeLog = [], bmGraphReq, bmLimitKey, bmInlineKey } = await chrome.storage.local.get(['bmLimits', 'bmProbeLog', 'bmGraphReq', 'bmLimitKey', 'bmInlineKey']);
-  const isLimitKey = k => LIMIT_KEY.test(k) || (bmLimitKey && k === bmLimitKey) || (bmInlineKey && k === bmInlineKey && p.friendly === 'html');
+  const isLimitKey = k => LIMIT_KEY.test(k) || (bmLimitKey && k === bmLimitKey) || (p.friendly === 'html' && (k === bmInlineKey || k === BM_INLINE_KEY_DEFAULT));
   // Khóa trong mã nguồn trang (bizinfo.js gửi friendly='inline'): khóa nào = số đã đọc trên giao diện thì học
   if (p.friendly === 'inline') {
     const known = bid && bmLimits[bid] && bmLimits[bid].dom ? bmLimits[bid].limit : null;
@@ -532,7 +533,7 @@ async function diagBm(id) {
   return {
     id, fields: st.bmFieldSupport || [],
     learned: st.bmGraphReq ? { friendly: st.bmGraphReq.friendly, key: st.bmGraphReq.key || null, from: st.bmGraphReq.bid, at: st.bmGraphReq.at } : null,
-    limitKey: st.bmLimitKey || null, inlineKey: (await chrome.storage.local.get('bmInlineKey')).bmInlineKey || null,
+    limitKey: st.bmLimitKey || null, inlineKey: (await chrome.storage.local.get('bmInlineKey')).bmInlineKey || BM_INLINE_KEY_DEFAULT + ' (mặc định)',
     cached: Object.keys(limits).length, cache: id ? limits[id] || null : null,
     log: (st.bmProbeLog || []).slice(-12)
   };
@@ -593,10 +594,10 @@ async function scanBM(ids, opts) {
   const auto = !!opts.apiOnly;
   const report = (current, finished) => chrome.storage.local.set({ bmScan: { running: !finished, total, done, hit, mode, auto, current: current || null, at: Date.now() } });
   const getReq = async () => (await chrome.storage.local.get('bmGraphReq')).bmGraphReq || null;
-  const getKey = async () => (await chrome.storage.local.get('bmInlineKey')).bmInlineKey || null;
+  // Khóa trong mã nguồn trang Cài đặt đã xác định được: "ad_account_creation_limit" (có thể học lại nếu FB đổi)
+  const getKey = async () => (await chrome.storage.local.get('bmInlineKey')).bmInlineKey || BM_INLINE_KEY_DEFAULT;
   const limitOf = async id => ((await chrome.storage.local.get('bmLimits')).bmLimits || {})[id];
   let req = await getReq(), key = await getKey();
-  if (auto && !req && !key) { SCAN.running = false; return; } // chưa học được gì -> không tự quét
   await report(null, false);
   try {
     const queue = ids.slice();
@@ -604,7 +605,7 @@ async function scanBM(ids, opts) {
       const before = await limitOf(id);
       let ok = false;
       // 1) HTML ngầm (nhanh, không tab) khi đã biết tên khóa trong mã nguồn trang
-      if (key && htmlFails < 4) {
+      if (key && htmlFails < 6) {
         mode = 'html';
         try { ok = await fetchBmHtml(id, key); htmlFails = ok ? 0 : htmlFails + 1; } catch (_) { htmlFails++; }
       }
@@ -631,14 +632,14 @@ async function scanBM(ids, opts) {
       await report(id, false);
     };
     // Chạy song song: HTML 4 luồng, mở trang 3 luồng; nghỉ ngắn giữa các lượt
-    const workers = Math.min(auto ? 4 : 3, queue.length);
+    const workers = Math.min(key ? 6 : 3, queue.length);
     await Promise.all(Array.from({ length: workers }, async (_, w) => {
       if (w) await sleep(w * rnd(600, 1200));
       while (queue.length && !SCAN.stop) {
         const id = queue.shift();
         await report(id, false);
         await one(id);
-        if (queue.length && !SCAN.stop) await sleep(mode === 'tab' ? rnd(1500, 3000) : rnd(200, 500));
+        if (queue.length && !SCAN.stop) await sleep(mode === 'tab' ? rnd(1500, 3000) : rnd(100, 300));
       }
     }));
   } finally {
@@ -719,8 +720,7 @@ async function loadBM(reprobe) {
         link: b.link || null
       };
     });
-    const { bmGraphReq, bmInlineKey } = await chrome.storage.local.get(['bmGraphReq', 'bmInlineKey']);
-    return { fetchedAt: Date.now(), businesses, extraFields: extra, hasReq: !!(bmGraphReq || bmInlineKey) };
+    return { fetchedAt: Date.now(), businesses, extraFields: extra, hasReq: true };
   });
 }
 
