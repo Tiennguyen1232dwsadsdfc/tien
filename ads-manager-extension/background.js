@@ -179,7 +179,7 @@ async function graphBatch(token, relUrls, parallel) {
     if (!Array.isArray(json)) { const e = new Error((json && json.error && json.error.message) || 'Lỗi batch'); e.code = json && json.error && json.error.code; throw e; }
     json.forEach((r, k) => { try { out[c.start + k] = r && r.code === 200 ? JSON.parse(r.body) : null; } catch (_) { out[c.start + k] = null; } });
   };
-  const P = Math.max(1, Math.min(parallel || 2, 2)); // tối đa 2 lô song song — thận trọng với Facebook
+  const P = Math.max(1, Math.min(parallel || 2, 6)); // số lô chạy song song (Graph API chịu được tốt hơn tải trang web)
   for (let i = 0; i < chunks.length; i += P) await Promise.all(chunks.slice(i, i + P).map(runChunk));
   return out;
 }
@@ -1111,11 +1111,18 @@ async function loadSpend(since, until, preset) {
       return `${a.id}/insights?fields=spend&level=account&${q}`;
     });
     let results;
-    try { results = await graphBatch(token, urls, 2); }
-    catch (_) {
-      // batch bị từ chối -> hỏi từng TK (song song 8)
+    // Chi tiêu đi qua Graph API (token) nên chạy 4 lô x 50 TK song song: 331 TK = 7 lô -> 2 lượt.
+    // Nếu Facebook báo giới hạn tần suất (mã 4/17/32/613) thì hạ xuống 1 lô và hỏi lại.
+    try { results = await graphBatch(token, urls, 4); }
+    catch (e) {
       results = new Array(urls.length).fill(null);
-      for (let i = 0; i < urls.length; i += 8) await Promise.all(urls.slice(i, i + 8).map(async (u, k) => { try { results[i + k] = await graphGet(u, token); } catch (_) { results[i + k] = null; } }));
+      if ([4, 17, 32, 613, 80000, 80004].includes(e.code)) {
+        await sleep(3000);
+        try { results = await graphBatch(token, urls, 1); } catch (_) {}
+      } else {
+        // batch bị từ chối -> hỏi từng TK (song song 8)
+        for (let i = 0; i < urls.length; i += 8) await Promise.all(urls.slice(i, i + 8).map(async (u, k) => { try { results[i + k] = await graphGet(u, token); } catch (_) { results[i + k] = null; } }));
+      }
     }
     accs.forEach((a, i) => {
       const j = results[i];
