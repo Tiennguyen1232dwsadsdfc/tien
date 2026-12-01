@@ -71,6 +71,7 @@
         <div id="colPanel" class="colpanel" hidden></div>
       </div>
       <button id="reload" class="btn primary">Tải lại dữ liệu</button>
+      <button id="cardStatsBtn" class="btn" title="Mỗi thẻ đang gắn vào những tài khoản nào (thẻ chính / thẻ phụ)">Thống kê thẻ</button>
       <button id="scanPmBtn" class="btn" title="Mở ngầm trang Thanh toán của từng TK để đọc đủ thẻ chính + thẻ phụ đúng như Facebook hiển thị">Quét thẻ</button>
       <button id="scanBmBtn" class="btn" style="display:none" title="Mở ngầm trang Cài đặt doanh nghiệp của từng BM để đọc 'Giới hạn tạo tài khoản quảng cáo' (BM3/BM5/BM10/BM350)">Quét giới hạn BM</button>
       <button id="exportCsv" class="btn">Xuất CSV</button>
@@ -152,6 +153,34 @@
       <span class="spacer"></span>
       <button class="btn" id="capCancel">Huỷ</button>
       <button class="btn primary" id="capSave">Lưu giới hạn</button>
+    </div>
+  </div>
+</div>
+
+<div id="cardModal" class="modal" hidden>
+  <div class="modal-card card-stats">
+    <div class="modal-head">
+      <h2>Thống kê thẻ thanh toán</h2>
+      <button class="icon-x" id="cardClose" title="Đóng">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="card-sum" id="cardSum"></div>
+      <div class="card-tools">
+        <input id="cardSearch" type="search" placeholder="Tìm theo số thẻ / tên TK…">
+        <label class="switch"><input type="checkbox" id="cardOnlyMulti"> Chỉ thẻ dùng ≥ 2 TK</label>
+      </div>
+      <table class="card-tbl" id="cardTbl">
+        <thead><tr><th>Thẻ</th><th>Loại</th><th class="num">Số TK</th><th class="num">Chính</th><th class="num">Phụ</th><th>Tài khoản đang dùng</th></tr></thead>
+        <tbody id="cardRows"></tbody>
+      </table>
+      <div class="inv-note" id="cardNote"></div>
+      <pre class="card-diag" id="cardDiag" hidden></pre>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" id="cardCsv">Xuất CSV thống kê</button>
+      <button class="btn" id="cardDiagBtn" title="In ra nguyên văn Facebook trả về cho TK đã tích chọn (hoặc TK đầu bảng) để gửi cho người hỗ trợ">Chẩn đoán thẻ</button>
+      <span class="spacer"></span>
+      <button class="btn" id="cardClose2">Đóng</button>
     </div>
   </div>
 </div>

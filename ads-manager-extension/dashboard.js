@@ -165,6 +165,19 @@ async function init() {
 
   $('scanBmBtn').addEventListener('click', toggleScanBM);
   $('scanPmBtn').addEventListener('click', toggleScanPM);
+  $('cardStatsBtn').addEventListener('click', openCardStats);
+  $('cardClose').addEventListener('click', () => $('cardModal').hidden = true);
+  $('cardClose2').addEventListener('click', () => $('cardModal').hidden = true);
+  $('cardSearch').addEventListener('input', renderCardStats);
+  $('cardOnlyMulti').addEventListener('change', renderCardStats);
+  $('cardCsv').addEventListener('click', exportCardStats);
+  $('cardDiagBtn').addEventListener('click', runCardDiag);
+  $('cardRows').addEventListener('click', e => {
+    const b = e.target.closest('[data-filter]');
+    if (!b) return;
+    // Bấm vào thẻ -> lọc bảng chính theo số thẻ đó
+    $('cardModal').hidden = true; $('search').value = b.dataset.filter; render();
+  });
   chrome.storage.onChanged.addListener((ch, area) => {
     if (area !== 'local') return;
     if (ch.bmScan) onScanProgress(ch.bmScan.newValue);
@@ -198,6 +211,7 @@ async function init() {
     $('colBtn').style.display = SUB === 'ca-nhan' ? '' : 'none';
     $('scanBmBtn').style.display = SUB === 'bm' ? '' : 'none';
     $('scanPmBtn').style.display = SUB === 'ca-nhan' ? '' : 'none';
+    $('cardStatsBtn').style.display = SUB === 'ca-nhan' ? '' : 'none';
     if (SUB === 'bm' && !BM) loadBM();
     if (SUB === 'page' && !PAGES) loadPages();
     render();
@@ -576,6 +590,87 @@ function showSupportNotice() {
   if (sp && sp.pm === false && !scanned) showNotice('API Facebook chỉ trả thẻ mặc định cho token này. Bấm "Quét thẻ" để đọc đủ thẻ chính + thẻ phụ từ trang Thanh toán (tích chọn TK để quét riêng, không tích = quét các TK đang hiển thị).');
 }
 
+// ==== Thống kê thẻ: mỗi thẻ gắn vào những TK nào ====
+function accMethods(a) {
+  const pms = a.paymentMethods || [];
+  if (pms.length) return pms;
+  return a.payment ? [{ kind: 'card', label: a.payment, sub: '', isDefault: true }] : [];
+}
+function cardText(a) { return accMethods(a).map(p => p.label.toLowerCase().replace(/[·•*\s]+/g, ' ')).join(' | ').replace(/\s+/g, ' '); }
+function cardKey(p) { return p.label.replace(/[·•*\s]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+function buildCardStats() {
+  const map = new Map();
+  currentAccounts().forEach(a => accMethods(a).forEach(p => {
+    const k = cardKey(p);
+    if (!map.has(k)) map.set(k, { key: k, label: p.label, kind: p.kind, sub: p.sub, main: 0, sub2: 0, accs: [] });
+    const r = map.get(k);
+    if (p.isDefault) r.main++; else r.sub2++;
+    if (p.sub && !r.sub) r.sub = p.sub;
+    r.accs.push({ a, isDefault: p.isDefault });
+  }));
+  return [...map.values()].sort((x, y) => y.accs.length - x.accs.length || x.label.localeCompare(y.label, 'vi'));
+}
+function openCardStats() {
+  if (!currentAccounts().length) { showNotice('Chưa có dữ liệu tài khoản.', true); return; }
+  $('cardSearch').value = '';
+  $('cardModal').hidden = false;
+  renderCardStats();
+}
+function renderCardStats() {
+  const stats = buildCardStats();
+  const q = $('cardSearch').value.trim().toLowerCase().replace(/[·•*\s]+/g, ' ');
+  const onlyMulti = $('cardOnlyMulti').checked;
+  const all = currentAccounts();
+  const noCard = all.filter(a => !accMethods(a).length).length;
+  const unknownNum = stats.filter(r => !/\d{4}$/.test(r.key)).reduce((n, r) => n + r.accs.length, 0);
+  const scanned = all.filter(a => a.paymentSource === 'page').length;
+  $('cardSum').innerHTML = `<b>${stats.length}</b> thẻ / phương thức khác nhau · <b>${all.length}</b> tài khoản · <b>${noCard}</b> TK chưa có thẻ`
+    + (unknownNum ? ` · <span class="low">${unknownNum} TK Facebook ẩn số thẻ</span>` : '')
+    + ` · đã quét trang Thanh toán: <b>${scanned}/${all.length}</b> TK`;
+  const rows = stats.filter(r => (!onlyMulti || r.accs.length >= 2)
+    && (!q || r.key.toLowerCase().includes(q) || r.accs.some(x => (x.a.name || '').toLowerCase().includes(q))));
+  $('cardRows').innerHTML = rows.map(r => {
+    const { brand, num } = pmParts({ kind: r.kind, label: r.label });
+    const accs = r.accs.slice().sort((x, y) => (y.isDefault ? 1 : 0) - (x.isDefault ? 1 : 0));
+    const list = accs.map(x => `<span class="card-acc ${x.isDefault ? 'main' : ''}" title="${esc(x.a.accountId)} · ${x.isDefault ? 'thẻ chính' : 'thẻ phụ'}">${esc(x.a.name)}</span>`).join('');
+    const last4 = (r.key.match(/(\d{4})$/) || [])[1] || r.key;
+    return `<tr><td><button class="lnk card-filter" data-filter="${esc(last4)}" title="Lọc bảng chính theo thẻ này"><b>${esc(brand)}</b> ${esc(num)}</button>${r.sub ? `<div class="acc-id">${esc(r.sub)}</div>` : ''}</td>`
+      + `<td>${esc({ card: 'Thẻ', paypal: 'PayPal', debit: 'Ghi nợ', token: 'Ví', balance: 'Số dư' }[r.kind] || r.kind)}</td>`
+      + `<td class="num"><b>${r.accs.length}</b></td><td class="num">${r.main}</td><td class="num">${r.sub2}</td><td><div class="card-accs">${list}</div></td></tr>`;
+  }).join('') || '<tr><td colspan="6" class="muted">Không có thẻ nào khớp.</td></tr>';
+  $('cardNote').textContent = unknownNum || scanned < all.length
+    ? 'Facebook API chỉ trả thẻ mặc định (có khi ẩn cả số thẻ). Bấm "Quét thẻ" ở bảng chính để đọc đủ thẻ chính + thẻ phụ cho các TK còn lại — thống kê sẽ tự cập nhật.'
+    : 'Bấm vào một thẻ để lọc bảng chính theo thẻ đó.';
+}
+function runCardDiag() {
+  const acc = (SELECTED.size ? currentAccounts().find(a => SELECTED.has(a.id)) : null) || visibleAccounts()[0];
+  if (!acc) return;
+  const pre = $('cardDiag'); pre.hidden = false; pre.textContent = `Đang hỏi Facebook cho "${acc.name}"…`;
+  chrome.runtime.sendMessage({ type: 'diagPm', id: acc.id }, res => {
+    if (!res || !res.ok) { pre.textContent = 'Lỗi: ' + ((res && res.error) || 'không phản hồi'); return; }
+    const d = res.data, L = [];
+    L.push(`TK: ${acc.name} (${acc.accountId}) · phiên bản ${chrome.runtime.getManifest().version}`);
+    L.push(`Cột hiện tại: ${accMethods(acc).map(p => (p.isDefault ? '[Chính] ' : '[Phụ] ') + p.label).join(' | ') || '(trống)'} · nguồn: ${acc.paymentSource === 'page' ? 'trang Thanh toán' : 'API'}`);
+    L.push('');
+    L.push('1) API funding_source_details: ' + JSON.stringify(d.funding));
+    L.push('2) API all_payment_methods:');
+    (d.api || []).forEach(x => L.push(`   - ${x.field}: ${x.ok ? 'OK → ' + x.data : 'LỖI → ' + x.error}`));
+    L.push('3) Request đã học từ trang Thanh toán: ' + (d.learned ? `${d.learned.friendly || '?'} · từ TK ${d.learned.from} · ${d.learned.cards} thẻ · ${new Date(d.learned.at).toLocaleString('vi-VN')}` : 'CHƯA học được'));
+    L.push('4) Đã lưu cho TK này: ' + (d.cache ? `${d.cache.methods.length} thẻ (${d.cache.dom ? 'đọc giao diện' : 'GraphQL'}) lúc ${new Date(d.cache.at).toLocaleString('vi-VN')}: ` + d.cache.methods.map(p => p.label).join(' | ') : 'chưa có'));
+    L.push('5) Phản hồi GraphQL thấy trên trang Thanh toán (mới nhất):');
+    if (!(d.log || []).length) L.push('   (chưa thấy phản hồi nào — tiện ích chưa từng mở trang Thanh toán sau khi cài bản này)');
+    (d.log || []).forEach(x => L.push(`   - ${new Date(x.at).toLocaleTimeString('vi-VN')} TK ${x.accountId} · ${x.friendly || '?'} · ${x.len} ký tự · bóc được ${x.cards} thẻ · khóa: ${x.keys.join(', ')}`));
+    pre.textContent = L.join('\n');
+  });
+}
+function exportCardStats() {
+  const stats = buildCardStats();
+  download(['Thẻ', 'Loại', 'Hạn / ghi chú', 'Số TK', 'Chính', 'Phụ', 'Tài khoản (Chính)', 'Tài khoản (Phụ)'],
+    stats.map(r => [csv(r.label), r.kind, csv(r.sub || ''), r.accs.length, r.main, r.sub2,
+      csv(r.accs.filter(x => x.isDefault).map(x => `${x.a.name} (${x.a.accountId})`).join(' | ')),
+      csv(r.accs.filter(x => !x.isDefault).map(x => `${x.a.name} (${x.a.accountId})`).join(' | '))]), 'thong-ke-the');
+}
+
 // ==== Quét thẻ: đọc mục "Phương thức thanh toán" trên trang Thanh toán của từng TK ====
 let PM_SCANNING = false;
 function toggleScanPM() {
@@ -649,7 +744,8 @@ function visibleAccounts() {
     if (tf === 'has' && !a.taxId) return false;
     if (tf === 'none' && (a.taxId || !a.taxKnown)) return false;
     if (!q) return true;
-    return (a.name || '').toLowerCase().includes(q) || String(a.accountId || '').includes(q) || (NOTES[a.id] || '').toLowerCase().includes(q);
+    return (a.name || '').toLowerCase().includes(q) || String(a.accountId || '').includes(q) || (NOTES[a.id] || '').toLowerCase().includes(q)
+      || (a.taxId || '').includes(q) || cardText(a).includes(q);
   });
   if (SORT.key) rows = rows.slice().sort((x, y) => {
     const vx = sortValue(x, SORT.key), vy = sortValue(y, SORT.key);

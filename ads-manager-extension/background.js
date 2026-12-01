@@ -65,6 +65,9 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     case 'pmProbe':
       onPmProbe(msg, _sender && _sender.tab ? _sender.tab.id : null);
       return;
+    case 'diagPm':
+      diagPm(msg.id).then(d => sendResponse({ ok: true, data: d })).catch(e => sendResponse({ ok: false, error: e.message }));
+      return true;
     case 'pmGraph':
       onPmGraph(msg.probe, _sender && _sender.tab ? _sender.tab.id : null);
       return;
@@ -605,6 +608,20 @@ function parsePmText(text, defStr) {
     out.push({ kind: 'card', label: label.replace(/\s*[*•·x]+\s*/i, ' ···· ').replace(/\s+/g, ' '),
       sub: [em && ey ? 'HH ' + em[1] + '/' + String(ey[1]).slice(-2) : '', unverified ? 'chưa xác minh' : ''].filter(Boolean).join(' · '), isDefault });
   }
+  // Dạng 2: {"last_four_digits":"8010","card_association":"VISA","expiry_month":7,...}
+  const re2 = /"(?:last_four_digits|last4|last_four|lastFour|last_4|card_last_four)"\s*:\s*"?(\d{4})"?/g;
+  while ((m = re2.exec(text))) {
+    const obj = objectAround(text, m.index);
+    const br = obj.match(/"(?:card_association|credit_card_type|card_type|card_brand|association|brand)"\s*:\s*"([^"]+)"/);
+    const brandRaw = br ? br[1] : 'Thẻ';
+    const brand = brandRaw.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, c => c.toUpperCase()).replace(/^Mastercard$/i, 'Mastercard').replace(/^Visa$/i, 'Visa').replace(/^Jcb$/i, 'JCB').replace(/^Amex$|^American Express$/i, 'American Express');
+    const label = brand + ' ···· ' + m[1];
+    if (seen.has(label)) continue; seen.add(label);
+    const em = obj.match(/"(?:exp_month|expiry_month|expiration_month|expMonth)"\s*:\s*"?(\d{1,2})"?/), ey = obj.match(/"(?:exp_year|expiry_year|expiration_year|expYear)"\s*:\s*"?(\d{2,4})"?/);
+    const isDefault = /"(is_default|is_primary|isDefault|is_primary_payment_method|is_primary_funding_source)"\s*:\s*true/.test(obj);
+    const unverified = /"is_verified"\s*:\s*false/.test(obj);
+    out.push({ kind: 'card', label, sub: [em && ey ? 'HH ' + em[1] + '/' + String(ey[1]).slice(-2) : '', unverified ? 'chưa xác minh' : ''].filter(Boolean).join(' · '), isDefault });
+  }
   const pre = /"email_address"\s*:\s*"([^"]+@[^"]+)"/g;
   while ((m = pre.exec(text))) {
     const key = 'pp:' + m[1]; if (seen.has(key)) continue; seen.add(key);
@@ -626,6 +643,15 @@ function onPmGraph(p, tabId) {
     const { lastData, pmGraphReq } = await chrome.storage.local.get(['lastData', 'pmGraphReq']);
     const a = id && lastData && lastData.accounts ? lastData.accounts.find(x => x.id === id) : null;
     const methods = parsePmText(p.text, a ? a.payment : null);
+    // Nhật ký chẩn đoán: tên request + các khóa liên quan tới thẻ thấy trong phản hồi
+    try {
+      const { pmGraphLog = [] } = await chrome.storage.local.get('pmGraphLog');
+      const friendly = p.req && p.req.body ? (new URLSearchParams(p.req.body).get('fb_api_req_friendly_name') || null) : null;
+      const keys = new Set(); let km; const kre = /"([A-Za-z_]*(?:card|last|display|credential|payment_method|funding|paypal|exp)[A-Za-z_]*)"\s*:/g;
+      while ((km = kre.exec(p.text)) && keys.size < 40) keys.add(km[1]);
+      pmGraphLog.push({ at: Date.now(), accountId: accId, friendly, len: p.text.length, cards: methods.length, keys: [...keys] });
+      await chrome.storage.local.set({ pmGraphLog: pmGraphLog.slice(-30) });
+    } catch (_) {}
     if (!methods.length || !id) return;
     await savePm(id, methods, false);
     // Học request: body phải chứa ID TK (để thay cho TK khác); giữ bản bóc được nhiều thẻ nhất
@@ -640,6 +666,22 @@ function onPmGraph(p, tabId) {
     }
     wakePm(id, tabId);
   }).catch(() => {});
+}
+// Chẩn đoán thẻ cho 1 TK: hỏi thẳng API từng biến thể + tóm tắt những gì đã học/đọc được.
+async function diagPm(id) {
+  return withToken(async token => {
+    const out = { id, api: [], funding: null, learned: null, cache: null, log: [] };
+    try { const j = await graphGet(`${id}?fields=funding_source,funding_source_details,is_prepay_account`, token); out.funding = j; } catch (e) { out.funding = { error: e.message }; }
+    for (const f of ALL_PM_VARIANTS) {
+      try { const j = await graphGet(`${id}?fields=${encodeURIComponent(f)}`, token); out.api.push({ field: f.split('{')[0] + (f.includes('{') ? '{…' + f.length + ' ký tự}' : ''), ok: true, data: j.all_payment_methods === undefined ? '(không có trường trong phản hồi)' : JSON.stringify(j.all_payment_methods).slice(0, 1500) }); }
+      catch (e) { out.api.push({ field: f.split('{')[0] + (f.includes('{') ? '{…' + f.length + ' ký tự}' : ''), ok: false, error: e.message }); }
+    }
+    const st = await chrome.storage.local.get(['pmGraphReq', 'pmCache', 'pmGraphLog']);
+    if (st.pmGraphReq) out.learned = { friendly: st.pmGraphReq.friendly, from: st.pmGraphReq.accId, cards: st.pmGraphReq.n, at: st.pmGraphReq.at };
+    out.cache = st.pmCache && st.pmCache[id] ? st.pmCache[id] : null;
+    out.log = (st.pmGraphLog || []).slice(-12);
+    return out;
+  });
 }
 function openBillingTab(id, keep) {
   const accId = String(id).replace(/^act_/, '');

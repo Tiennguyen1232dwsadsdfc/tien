@@ -22,7 +22,7 @@
   var ON_BIZ = (/business\.facebook\.com$/.test(location.hostname) && /settings|business_info|business_overview/.test(location.pathname + location.search)) || ON_BILL;
   // Trang Thanh toán: phản hồi GraphQL nào chứa danh sách thẻ ("display_string":"Visa ···· 1234") thì gửi
   // nguyên văn (kèm request) về service worker để bóc thẻ và học cách hỏi lại cho TK khác.
-  var PM_RE = /"display_string"\s*:\s*"[^"]*\d{4}"/;
+  var PM_RE = /"display_string"\s*:\s*"[^"]*\d{4}"|"(last_four_digits|last4|last_four|lastFour|last_4|card_last_four)"\s*:\s*"?\d{4}"?|"(card_association|credit_card_type|card_type|card_brand)"\s*:\s*"/;
   var pmSent = 0;
   function scanBilling(text, meta) {
     if (!ON_BILL || pmSent >= 6 || typeof text !== 'string' || text.length > 3000000 || !PM_RE.test(text)) return;
