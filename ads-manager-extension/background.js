@@ -34,9 +34,23 @@ async function supportedFields(token) {
   if (fieldSupport && fieldSupportV === FIELD_SUPPORT_V) return fieldSupport;
   const ok = [], errors = {};
   let pmDone = false;
-  for (const f of ACC_FIELDS_RISKY) {
+  // 1 request batch cho tất cả trường thay vì 12 request nối tiếp
+  const urls = ACC_FIELDS_RISKY.map(f => `me/adaccounts?fields=${encodeURIComponent(f)}&limit=1`);
+  let res = null;
+  try {
+    const body = new URLSearchParams({ access_token: token, include_headers: 'false', batch: JSON.stringify(urls.map(u => ({ method: 'GET', relative_url: u }))) });
+    const r = await fetch(`${GRAPH}/`, { method: 'POST', body }); const j = await r.json(); if (Array.isArray(j)) res = j;
+  } catch (_) {}
+  ACC_FIELDS_RISKY.forEach((f, i) => {
     const isPm = f.startsWith('all_payment_methods');
-    if (isPm && pmDone) continue; // đã có 1 biến thể danh sách thẻ chạy được
+    if (isPm && pmDone) return;
+    const r = res && res[i];
+    if (r && r.code === 200) { ok.push(f); if (isPm) pmDone = true; }
+    else { let msg = 'lỗi'; try { msg = JSON.parse(r.body).error.message; } catch (_) {} errors[f.split('{')[0]] = msg; }
+  });
+  if (!res) for (const f of ACC_FIELDS_RISKY) {
+    const isPm = f.startsWith('all_payment_methods');
+    if (isPm && pmDone) continue;
     try { await graphGet(`me/adaccounts?fields=${encodeURIComponent(f)}&limit=1`, token); ok.push(f); if (isPm) pmDone = true; }
     catch (e) { errors[f.split('{')[0]] = e.message; }
   }
@@ -147,6 +161,23 @@ async function graphGet(path, token) {
   const json = await res.json();
   if (json.error) { const e = new Error(json.error.message || 'Lỗi Graph API'); e.code = json.error.code; throw e; }
   return json;
+}
+
+// Gộp nhiều GET thành 1 request (Graph API batch, tối đa 50/lần); các lô chạy song song.
+async function graphBatch(token, relUrls, parallel) {
+  const out = new Array(relUrls.length).fill(null);
+  const chunks = [];
+  for (let i = 0; i < relUrls.length; i += 50) chunks.push({ start: i, urls: relUrls.slice(i, i + 50) });
+  const runChunk = async c => {
+    const body = new URLSearchParams({ access_token: token, include_headers: 'false', batch: JSON.stringify(c.urls.map(u => ({ method: 'GET', relative_url: u }))) });
+    const res = await fetch(`${GRAPH}/`, { method: 'POST', body });
+    const json = await res.json();
+    if (!Array.isArray(json)) { const e = new Error((json && json.error && json.error.message) || 'Lỗi batch'); e.code = json && json.error && json.error.code; throw e; }
+    json.forEach((r, k) => { try { out[c.start + k] = r && r.code === 200 ? JSON.parse(r.body) : null; } catch (_) { out[c.start + k] = null; } });
+  };
+  const P = Math.max(1, parallel || 4);
+  for (let i = 0; i < chunks.length; i += P) await Promise.all(chunks.slice(i, i + P).map(runChunk));
+  return out;
 }
 
 async function graphPost(path, params, token) {
@@ -395,16 +426,15 @@ const BM_PROBE = [
   'timezone_id', 'vertical', 'payment_account_id', 'is_hidden', 'link'
 ];
 async function bmExtraFields(token, sampleId, reprobe) {
-  if (!reprobe) {
-    const { bmFieldSupport } = await chrome.storage.local.get('bmFieldSupport');
-    if (bmFieldSupport) return bmFieldSupport;
-  }
+  const { bmFieldSupport, bmFieldSupportAt = 0 } = await chrome.storage.local.get(['bmFieldSupport', 'bmFieldSupportAt']);
+  // Dò lại tốn ~18 request: chỉ khi chưa có, hoặc "Tải lại dữ liệu" mà kết quả dò đã cũ hơn 1 ngày
+  if (bmFieldSupport && (!reprobe || Date.now() - bmFieldSupportAt < 86400000)) return bmFieldSupport;
   const ok = [];
-  for (const f of BM_PROBE) {
-    const key = f.split('{')[0];
-    try { const j = await graphGet(`${sampleId}?fields=${encodeURIComponent(f)}`, token); if (j && key in j) ok.push(f); } catch (_) {}
-  }
-  await chrome.storage.local.set({ bmFieldSupport: ok });
+  // dò song song bằng batch (1 request thay vì 18)
+  const res = await graphBatch(token, BM_PROBE.map(f => `${sampleId}?fields=${encodeURIComponent(f)}`), 1).catch(() => null);
+  if (res) BM_PROBE.forEach((f, i) => { const key = f.split('{')[0]; if (res[i] && key in res[i]) ok.push(f); });
+  else for (const f of BM_PROBE) { const key = f.split('{')[0]; try { const j = await graphGet(`${sampleId}?fields=${encodeURIComponent(f)}`, token); if (j && key in j) ok.push(f); } catch (_) {} }
+  await chrome.storage.local.set({ bmFieldSupport: ok, bmFieldSupportAt: Date.now() });
   return ok;
 }
 // ---- Giới hạn tạo TKQC của BM (BM3 / BM5 / BM10 / BM350) ----
@@ -567,7 +597,7 @@ async function scanBM(ids, opts) {
       const after = await limitOf(id);
       if (after && after.limit != null && (!before || before.at !== after.at)) hit++;
       done++;
-      if (!SCAN.stop && done < total) await sleep(mode === 'api' ? rnd(700, 1500) : rnd(3000, 6000));
+      if (!SCAN.stop && done < total) await sleep(mode === 'api' ? rnd(250, 600) : rnd(3000, 6000));
     }
   } finally {
     if (bridgeFor != null && bridge != null) chrome.tabs.remove(bridge, () => void chrome.runtime.lastError);
@@ -806,7 +836,7 @@ async function scanPM(ids, opts) {
       const after = await cacheOf(id);
       if (after && (!before || before.at !== after.at)) hit++;
       done++;
-      if (!PMSCAN.stop && done < total) await sleep(mode === 'api' ? rnd(700, 1500) : rnd(3000, 6000));
+      if (!PMSCAN.stop && done < total) await sleep(mode === 'api' ? rnd(250, 600) : rnd(3000, 6000));
     }
   } finally {
     if (bridgeFor != null && bridge != null) chrome.tabs.remove(bridge, () => void chrome.runtime.lastError);
@@ -957,25 +987,31 @@ async function loadSpend(since, until, preset) {
     const accs = (lastData && lastData.accounts) || [];
     const now = new Date();
     const spend = {}, ranges = {};
-    const CHUNK = 8;
-    for (let i = 0; i < accs.length; i += CHUNK) {
-      await Promise.all(accs.slice(i, i + CHUNK).map(async a => {
-        let q;
-        if (preset === 'all') {
-          // Trọn đời: Facebook chỉ cho tối đa 37 tháng gần nhất (date_preset=maximum)
-          ranges[a.id] = { since: 'maximum', until: 'maximum' };
-          q = 'date_preset=maximum';
-        } else {
-          const r = (preset && a.timezone && rangeForTz(preset, a.timezone, now)) || { since, until };
-          ranges[a.id] = r;
-          q = 'time_range=' + encodeURIComponent(JSON.stringify(r));
-        }
-        try {
-          const j = await graphGet(`${a.id}/insights?fields=spend&level=account&${q}`, token);
-          spend[a.id] = j.data && j.data[0] && j.data[0].spend !== undefined ? Number(j.data[0].spend) : 0;
-        } catch (_) { spend[a.id] = null; }
-      }));
+    // Gộp 50 TK / 1 request (batch) thay vì hỏi từng TK -> 331 TK chỉ ~7 request, chạy song song
+    const urls = accs.map(a => {
+      let q;
+      if (preset === 'all') {
+        // Trọn đời: Facebook chỉ cho tối đa 37 tháng gần nhất (date_preset=maximum)
+        ranges[a.id] = { since: 'maximum', until: 'maximum' };
+        q = 'date_preset=maximum';
+      } else {
+        const r = (preset && a.timezone && rangeForTz(preset, a.timezone, now)) || { since, until };
+        ranges[a.id] = r;
+        q = 'time_range=' + encodeURIComponent(JSON.stringify(r));
+      }
+      return `${a.id}/insights?fields=spend&level=account&${q}`;
+    });
+    let results;
+    try { results = await graphBatch(token, urls, 4); }
+    catch (_) {
+      // batch bị từ chối -> hỏi từng TK (song song 8)
+      results = new Array(urls.length).fill(null);
+      for (let i = 0; i < urls.length; i += 8) await Promise.all(urls.slice(i, i + 8).map(async (u, k) => { try { results[i + k] = await graphGet(u, token); } catch (_) { results[i + k] = null; } }));
     }
+    accs.forEach((a, i) => {
+      const j = results[i];
+      spend[a.id] = j ? (j.data && j.data[0] && j.data[0].spend !== undefined ? Number(j.data[0].spend) : 0) : null;
+    });
     return { spend, ranges };
   });
 }
