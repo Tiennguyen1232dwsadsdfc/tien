@@ -738,8 +738,23 @@ function toggleScanPM() {
   if (!rows.length) { showNotice('Không có tài khoản nào để quét.', true); return; }
   const ids = rows.map(a => a.id);
   const mins = Math.ceil(ids.length * 10 / 60);
-  if (!confirm(`Quét thẻ của ${ids.length} tài khoản${SELECTED.size ? ' đã tích chọn' : ' đang hiển thị'}?\n\nLần đầu tiện ích mở NGẦM 1 trang Thanh toán (tab nền, không chuyển tab của bạn) để học cách Facebook lấy danh sách thẻ; các TK còn lại được hỏi thẳng bằng request ngầm, không mở trang (~1–2 giây/TK). Nếu Facebook từ chối thì mới mở từng trang (~10 giây/TK, tối đa ~${mins} phút).\n\nBấm nút lần nữa để dừng; kết quả đã đọc được giữ lại.`)) return;
+  if (!confirm(`Quét thẻ của ${ids.length} tài khoản${SELECTED.size ? ' đã tích chọn' : ' đang hiển thị'}?\n\nTiện ích tải ngầm mã nguồn trang Thanh toán của từng TK (6 TK cùng lúc, không mở tab) để đọc đủ thẻ chính + thẻ phụ. Chỉ khi Facebook không trả, tiện ích mới mở ngầm trang (~10 giây/TK, tối đa ~${mins} phút).\n\nBấm nút lần nữa để dừng; kết quả đã đọc được giữ lại.`)) return;
   chrome.runtime.sendMessage({ type: 'scanPM', ids }, () => void chrome.runtime.lastError);
+}
+// Đổ ngay thẻ vừa đọc được vào bảng (không chờ quét xong)
+let PM_LIVE_BUSY = false;
+function applyPmLive() {
+  if (PM_LIVE_BUSY || !DATA) return;
+  PM_LIVE_BUSY = true;
+  chrome.storage.local.get('pmCache', st => {
+    PM_LIVE_BUSY = false;
+    const C = st.pmCache || {}; let changed = false;
+    currentAccounts().forEach(a => {
+      const c = C[a.id];
+      if (c && Array.isArray(c.methods) && c.methods.length && a.paymentAt !== c.at) { a.paymentMethods = c.methods; a.paymentSource = 'page'; a.paymentAt = c.at; changed = true; }
+    });
+    if (changed && SUB === 'ca-nhan') render();
+  });
 }
 function onPmScanProgress(s) {
   if (!s) return;
@@ -748,7 +763,9 @@ function onPmScanProgress(s) {
   $('scanPmBtn').classList.toggle('primary', PM_SCANNING);
   if (PM_SCANNING) {
     const a = s.current ? currentAccounts().find(x => x.id === s.current) : null;
-    showNotice(`${s.auto ? 'Đang tự cập nhật thẻ ngầm' : 'Đang quét thẻ'} (${s.mode === 'api' ? 'hỏi ngầm, không mở trang' : 'mở ngầm trang Thanh toán'}): ${s.done}/${s.total} xong, đọc được ${s.hit}. Đang xử lý: ${a ? a.name : (s.current || '…')}`);
+    const how = s.mode === 'html' ? 'tải ngầm mã nguồn trang, không mở tab' : s.mode === 'api' ? 'hỏi ngầm, không mở trang' : 'mở ngầm trang Thanh toán';
+    showNotice(`${s.auto ? 'Đang tự cập nhật thẻ ngầm' : 'Đang quét thẻ'} (${how}): ${s.done}/${s.total} xong, đọc được ${s.hit}. Đang xử lý: ${a ? a.name : (s.current || '…')}`);
+    applyPmLive();
     return;
   }
   showNotice(`${s.auto ? 'Tự cập nhật thẻ' : 'Quét thẻ'} xong: đọc được ${s.hit}/${s.done} tài khoản. Đang cập nhật bảng…`);
