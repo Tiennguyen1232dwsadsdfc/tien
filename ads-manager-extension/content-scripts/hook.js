@@ -30,7 +30,7 @@
     var acc = null; try { acc = new URLSearchParams(location.search).get('asset_id'); } catch (e) {}
     try { window.postMessage({ __adsmgr_pmprobe: { accountId: acc, req: meta.raw ? { url: meta.url || null, body: meta.raw.length < 60000 ? meta.raw : null } : null, text: text } }, '*'); } catch (e) {}
   }
-  var KEY_RE = /"([A-Za-z_]*(?:limit|restrict|integrity|is_disabled)[A-Za-z_]*)"\s*:\s*(-?\d+(?:\.\d+)?|"(?:[^"\\]|\\.){0,80}"|true|false|null)/g;
+  var KEY_RE = /"([A-Za-z_]*(?:limit|restrict|integrity|is_disabled)[A-Za-z_]*)"\s*:\s*(-?\d+(?:\.\d+)?|"(?:[^"\\]|\\.){0,80}"|true|false|null)/gi;
   var sentKeys = {};
   function bizId() {
     try { return new URLSearchParams(location.search).get('business_id') || null; } catch (e) { return null; }
@@ -57,7 +57,7 @@
   function scanResp(text, meta) {
     if (typeof text !== 'string' || text.length > 4000000) return;
     scanBilling(text, meta);
-    if (!/limit|restrict|integrity|is_disabled/.test(text)) return;
+    if (!/limit|restrict|integrity|is_disabled/i.test(text)) return;
     var keys = [], seen = {}, m, n = 0;
     KEY_RE.lastIndex = 0;
     while ((m = KEY_RE.exec(text)) && n < 400) {

@@ -23,6 +23,17 @@
   function report(n) {
     sent = true;
     try { chrome.runtime.sendMessage({ type: 'bmProbe', probe: { bid: bid, friendly: 'dom', page: location.pathname, keys: [['dom_ad_account_creation_limit', String(n)]] } }); } catch (e) {}
+    // Tìm trong mã nguồn trang (script nhúng) các khóa "*limit*" có đúng giá trị n -> service worker
+    // học tên khóa để lần sau chỉ cần tải HTML trang bằng request ngầm, không mở tab.
+    try {
+      var keys = [], seen = {}, re = /"([A-Za-z_]*limit[A-Za-z_]*)"\s*:\s*"?(\d{1,6})"?/gi, m, scripts = document.scripts;
+      for (var i = 0; i < scripts.length && keys.length < 40; i++) {
+        var t = scripts[i].textContent || ''; if (!/limit/i.test(t)) continue;
+        re.lastIndex = 0;
+        while ((m = re.exec(t)) && keys.length < 40) { var sig = m[1] + '=' + m[2]; if (seen[sig]) continue; seen[sig] = 1; keys.push([m[1], m[2]]); }
+      }
+      if (keys.length) chrome.runtime.sendMessage({ type: 'bmProbe', probe: { bid: bid, friendly: 'inline', page: location.pathname, keys: keys } });
+    } catch (e) {}
   }
   function find() {
     tries++;
