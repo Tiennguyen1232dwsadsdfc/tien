@@ -137,6 +137,13 @@ async function init() {
   setupResize();
   setupBackgroundLinks();
   // Mặc định mở lên là chi tiêu HÔM NAY (không phải tổng). load() sẽ tải chi tiêu theo RANGE.
+  // 12 tháng gần nhất để chọn đúng tháng (vd. Tháng 10/2026) thay vì chỉ "tháng trước"
+  const mg = $('monthGroup'), now0 = new Date();
+  for (let i = 0; i < 12; i++) {
+    const d = new Date(now0.getFullYear(), now0.getMonth() - i, 1);
+    const v = `m:${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    const o = document.createElement('option'); o.value = v; o.textContent = `Tháng ${d.getMonth() + 1}/${d.getFullYear()}`; mg.appendChild(o);
+  }
   $('datePreset').value = 'today';
   onPresetChange();
   if (stored.lastData) { DATA = stored.lastData; render(); }
@@ -499,7 +506,7 @@ function toggleScanBM() {
   if (!bs.length) { showNotice('Chưa có danh sách BM để quét.', true); return; }
   const missing = bs.filter(b => b.limitSource !== 'scan');
   const ids = (missing.length ? missing : bs).map(b => b.id);
-  if (!confirm(`Quét ${ids.length} BM${missing.length && missing.length < bs.length ? ' (chưa có giới hạn)' : ''}?\n\nTiện ích tải ngầm mã nguồn trang Cài đặt doanh nghiệp của từng BM (6 BM cùng lúc, không mở tab) để đọc "Giới hạn tạo tài khoản quảng cáo". Bảng cập nhật ngay khi đọc được.\n\nCó thể bấm nút lần nữa để dừng.`)) return;
+  if (!confirm(`Quét ${ids.length} BM${missing.length && missing.length < bs.length ? ' (chưa có giới hạn)' : ''}?\n\nTiện ích tải ngầm mã nguồn trang Cài đặt doanh nghiệp của từng BM (2 BM cùng lúc, nghỉ 1–3 giây, không mở tab) để đọc "Giới hạn tạo tài khoản quảng cáo". Bảng cập nhật ngay khi đọc được.\n\nCó thể bấm nút lần nữa để dừng.`)) return;
   chrome.runtime.sendMessage({ type: 'scanBM', ids }, () => void chrome.runtime.lastError);
 }
 // Tự hỏi ngầm giới hạn cho các BM chưa có (khi đã học được request) — 1 lần mỗi lần mở bảng.
@@ -544,6 +551,7 @@ function runBmDiag() {
 function onScanProgress(s) {
   if (!s) return;
   SCANNING = !!s.running;
+  if (!s.running && s.paused) { $('scanBmBtn').textContent = 'Quét giới hạn BM'; $('scanBmBtn').classList.remove('primary'); showNotice(`Facebook báo "thao tác quá nhanh" — tiện ích đã tạm dừng mọi quét ngầm ${s.pausedMin || 30} phút. Đã đọc được ${s.hit}/${s.done}.`, true); applyBmLimitsLive(); return; }
   $('scanBmBtn').textContent = SCANNING ? `Dừng quét (${s.done}/${s.total})` : 'Quét giới hạn BM';
   $('scanBmBtn').classList.toggle('primary', SCANNING);
   if (SCANNING) {
@@ -607,6 +615,11 @@ function onPresetChange() {
   if (v === '30d') { since = ymd(day(-29)); label = '30 ngày qua'; }
   if (v === 'thismonth') { since = ymd(new Date(today.getFullYear(), today.getMonth(), 1)); label = 'tháng này'; }
   if (v === 'lastmonth') { since = ymd(new Date(today.getFullYear(), today.getMonth() - 1, 1)); until = ymd(new Date(today.getFullYear(), today.getMonth(), 0)); label = 'tháng trước'; }
+  if (v.startsWith('m:')) { // tháng cụ thể: khoảng ngày cố định, không phụ thuộc múi giờ
+    const [y, m] = v.slice(2).split('-').map(Number);
+    since = ymd(new Date(y, m - 1, 1)); until = ymd(new Date(y, m, 0));
+    setRange({ since, until, label: `tháng ${m}/${y} (${dmy(since)}–${dmy(until)})` }); return;
+  }
   setRange({ since, until, preset: v, label: label + ` (${dmy(since)}–${dmy(until)})` });
 }
 function applyCustomRange() {
@@ -738,7 +751,7 @@ function toggleScanPM() {
   if (!rows.length) { showNotice('Không có tài khoản nào để quét.', true); return; }
   const ids = rows.map(a => a.id);
   const mins = Math.ceil(ids.length * 10 / 60);
-  if (!confirm(`Quét thẻ của ${ids.length} tài khoản${SELECTED.size ? ' đã tích chọn' : ' đang hiển thị'}?\n\nTiện ích tải ngầm mã nguồn trang Thanh toán của từng TK (6 TK cùng lúc, không mở tab) để đọc đủ thẻ chính + thẻ phụ. Chỉ khi Facebook không trả, tiện ích mới mở ngầm trang (~10 giây/TK, tối đa ~${mins} phút).\n\nBấm nút lần nữa để dừng; kết quả đã đọc được giữ lại.`)) return;
+  if (!confirm(`Quét thẻ của ${ids.length} tài khoản${SELECTED.size ? ' đã tích chọn' : ' đang hiển thị'}?\n\nTiện ích tải ngầm mã nguồn trang Thanh toán của từng TK (2 TK cùng lúc, nghỉ 1–3 giây, không mở tab) để đọc đủ thẻ chính + thẻ phụ. Chỉ khi Facebook không trả, tiện ích mới mở ngầm trang (~10 giây/TK, tối đa ~${mins} phút).\n\nBấm nút lần nữa để dừng; kết quả đã đọc được giữ lại.`)) return;
   chrome.runtime.sendMessage({ type: 'scanPM', ids }, () => void chrome.runtime.lastError);
 }
 // Đổ ngay thẻ vừa đọc được vào bảng (không chờ quét xong)
@@ -759,6 +772,7 @@ function applyPmLive() {
 function onPmScanProgress(s) {
   if (!s) return;
   PM_SCANNING = !!s.running;
+  if (!s.running && s.paused) { $('scanPmBtn').textContent = 'Quét thẻ'; $('scanPmBtn').classList.remove('primary'); showNotice(`Facebook báo "thao tác quá nhanh" — tiện ích đã tạm dừng mọi quét ngầm ${s.pausedMin || 30} phút để tránh bị hạn chế thêm. Đã đọc được ${s.hit}/${s.done}.`, true); applyPmLive(); return; }
   $('scanPmBtn').textContent = PM_SCANNING ? `Dừng quét thẻ (${s.done}/${s.total})` : 'Quét thẻ';
   $('scanPmBtn').classList.toggle('primary', PM_SCANNING);
   if (PM_SCANNING) {

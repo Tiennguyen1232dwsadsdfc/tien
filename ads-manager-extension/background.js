@@ -159,7 +159,11 @@ async function graphGet(path, token) {
   const sep = path.includes('?') ? '&' : '?';
   const res = await fetch(`${GRAPH}/${path}${sep}access_token=${token}`);
   const json = await res.json();
-  if (json.error) { const e = new Error(json.error.message || 'Lỗi Graph API'); e.code = json.error.code; throw e; }
+  if (json.error) {
+    const e = new Error(json.error.message || 'Lỗi Graph API'); e.code = json.error.code;
+    if ([4, 17, 32, 613, 80000, 80004].includes(e.code)) { e.message = 'Facebook giới hạn tần suất (' + e.code + '): ' + e.message; pauseScans(30); }
+    throw e;
+  }
   return json;
 }
 
@@ -175,7 +179,7 @@ async function graphBatch(token, relUrls, parallel) {
     if (!Array.isArray(json)) { const e = new Error((json && json.error && json.error.message) || 'Lỗi batch'); e.code = json && json.error && json.error.code; throw e; }
     json.forEach((r, k) => { try { out[c.start + k] = r && r.code === 200 ? JSON.parse(r.body) : null; } catch (_) { out[c.start + k] = null; } });
   };
-  const P = Math.max(1, parallel || 4);
+  const P = Math.max(1, Math.min(parallel || 2, 2)); // tối đa 2 lô song song — thận trọng với Facebook
   for (let i = 0; i < chunks.length; i += P) await Promise.all(chunks.slice(i, i + P).map(runChunk));
   return out;
 }
@@ -468,6 +472,26 @@ function onBmProbe(p, tabId) {
 // Ứng viên request theo BM (trong bộ nhớ): mọi phản hồi có khóa "*limit*" trên trang Cài đặt,
 // để khi giao diện cho biết số thật thì đối chiếu -> học đúng khóa + request.
 const BM_CANDS = {};
+// ---- Thận trọng với Facebook: phát hiện "thao tác quá nhanh" -> tạm dừng mọi quét ngầm 30 phút ----
+const RATE_RE = /thao tác quá nhanh|too fast|tạm thời bị chặn|temporarily blocked|rate limit|try again later|thử lại sau|đang bị hạn chế/i;
+class RateLimited extends Error {}
+function checkRateLimited(text) {
+  if (RATE_RE.test(String(text || '').slice(0, 60000))) throw new RateLimited('ratelimit');
+}
+async function pauseScans(min) {
+  await chrome.storage.local.set({ scanPausedUntil: Date.now() + (min || 30) * 60000 });
+}
+async function scansPaused() {
+  const { scanPausedUntil = 0 } = await chrome.storage.local.get('scanPausedUntil');
+  return scanPausedUntil > Date.now() ? scanPausedUntil : 0;
+}
+// Tự quét ngầm tối đa 1 lần / 6 giờ (lần mở bảng tiếp theo không quét lại)
+async function autoAllowed(key) {
+  const st = await chrome.storage.local.get(key);
+  if ((st[key] || 0) > Date.now() - 6 * 3600000) return false;
+  await chrome.storage.local.set({ [key]: Date.now() });
+  return true;
+}
 const BM_INLINE_KEY_DEFAULT = 'ad_account_creation_limit';
 async function onBmProbeNow(p, tabId) {
   if (!p || !Array.isArray(p.keys)) return null;
@@ -563,6 +587,7 @@ async function fetchBmHtml(id, key) {
   const url = `https://business.facebook.com/latest/settings/business_info?business_id=${encodeURIComponent(id)}`;
   const res = await fetch(url, { credentials: 'include', headers: { accept: 'text/html' } });
   const html = await res.text();
+  checkRateLimited(html);
   if (/login\.php|"login_form"|checkpoint/i.test(html.slice(0, 20000)) && !html.includes(id)) throw new Error('login');
   const re = new RegExp('"' + key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"\\s*:\\s*"?(\\d{1,6})"?', 'i');
   const m = html.match(re);
@@ -598,7 +623,10 @@ async function scanBM(ids, opts) {
   const getKey = async () => (await chrome.storage.local.get('bmInlineKey')).bmInlineKey || BM_INLINE_KEY_DEFAULT;
   const limitOf = async id => ((await chrome.storage.local.get('bmLimits')).bmLimits || {})[id];
   let req = await getReq(), key = await getKey();
-  await report(null, false);
+  let paused = false;
+  if (await scansPaused() || (auto && !(await autoAllowed('bmAutoAt')))) { SCAN.running = false; return; }
+  const report2 = (current, finished) => chrome.storage.local.set({ bmScan: { running: !finished, total, done, hit, mode, auto, paused, pausedMin: 30, current: current || null, at: Date.now() } });
+  await report2(null, false);
   try {
     const queue = ids.slice();
     const one = async id => {
@@ -607,7 +635,8 @@ async function scanBM(ids, opts) {
       // 1) HTML ngầm (nhanh, không tab) khi đã biết tên khóa trong mã nguồn trang
       if (key && htmlFails < 6) {
         mode = 'html';
-        try { ok = await fetchBmHtml(id, key); htmlFails = ok ? 0 : htmlFails + 1; } catch (_) { htmlFails++; }
+        try { ok = await fetchBmHtml(id, key); htmlFails = ok ? 0 : htmlFails + 1; }
+        catch (e) { if (e instanceof RateLimited) { paused = true; SCAN.stop = true; await pauseScans(30); return; } htmlFails++; }
       }
       // 2) Request GraphQL đã học, gửi qua tab Facebook
       if (!ok && req && fails < 3) {
@@ -629,23 +658,23 @@ async function scanBM(ids, opts) {
       const after = await limitOf(id);
       if (after && after.limit != null && (!before || before.at !== after.at)) hit++;
       done++;
-      await report(id, false);
+      await report2(id, false);
     };
-    // Chạy song song: HTML 4 luồng, mở trang 3 luồng; nghỉ ngắn giữa các lượt
-    const workers = Math.min(key ? 6 : 3, queue.length);
+    // Thận trọng: 2 luồng, nghỉ 1–3 giây giữa các lượt (mở trang: 3–6 giây)
+    const workers = Math.min(2, queue.length);
     await Promise.all(Array.from({ length: workers }, async (_, w) => {
-      if (w) await sleep(w * rnd(600, 1200));
+      if (w) await sleep(w * rnd(1000, 2000));
       while (queue.length && !SCAN.stop) {
         const id = queue.shift();
-        await report(id, false);
+        await report2(id, false);
         await one(id);
-        if (queue.length && !SCAN.stop) await sleep(mode === 'tab' ? rnd(1500, 3000) : rnd(100, 300));
+        if (queue.length && !SCAN.stop) await sleep(mode === 'tab' ? rnd(3000, 6000) : rnd(1000, 3000));
       }
     }));
   } finally {
     if (bridgeFor != null && bridge != null) chrome.tabs.remove(bridge, () => void chrome.runtime.lastError);
     SCAN.running = false;
-    await report(null, true);
+    await report2(null, true);
   }
 }
 // ---- Danh sách thẻ đọc từ trang Thanh toán (pmCache[act_id]) ----
@@ -846,6 +875,7 @@ async function fetchPmHtml(id) {
   const url = `https://business.facebook.com/latest/billing_hub/accounts/details/?asset_id=${accId}&placement=campaign_manager`;
   const res = await fetch(url, { credentials: 'include', headers: { accept: 'text/html' } });
   const html = await res.text();
+  checkRateLimited(html);
   if (/login\.php|"login_form"|checkpoint/i.test(html.slice(0, 20000)) && !html.includes(accId)) throw new Error('login');
   if (!html.includes(accId)) throw new Error('wrong page');
   if (!/billing_payment_methods|last_four_digits|"display_string"/.test(html)) return false;
@@ -870,7 +900,10 @@ async function scanPM(ids, opts) {
   const getReq = async () => (await chrome.storage.local.get('pmGraphReq')).pmGraphReq || null;
   const cacheOf = async id => ((await chrome.storage.local.get('pmCache')).pmCache || {})[id];
   let req = await getReq();
-  await report(null, false);
+  let paused = false;
+  if (await scansPaused() || (auto && !(await autoAllowed('pmAutoAt')))) { PMSCAN.running = false; return; }
+  const report2 = (current, finished) => chrome.storage.local.set({ pmScan: { running: !finished, total, done, hit, mode, auto, paused, pausedMin: 30, current: current || null, at: Date.now() } });
+  await report2(null, false);
   try {
     const queue = ids.slice();
     const one = async id => {
@@ -878,7 +911,8 @@ async function scanPM(ids, opts) {
       let ok = false;
       if (htmlFails < 6) {
         mode = 'html';
-        try { ok = await fetchPmHtml(id); htmlFails = ok ? 0 : htmlFails + 1; } catch (_) { htmlFails++; }
+        try { ok = await fetchPmHtml(id); htmlFails = ok ? 0 : htmlFails + 1; }
+        catch (e) { if (e instanceof RateLimited) { paused = true; PMSCAN.stop = true; await pauseScans(30); return; } htmlFails++; }
       }
       if (!ok && req && fails < 3) {
         if (!bridge) {
@@ -897,23 +931,25 @@ async function scanPM(ids, opts) {
       const after = await cacheOf(id);
       if (after && (!before || before.at !== after.at)) hit++;
       done++;
-      await report(id, false);
+      await report2(id, false);
     };
-    const workers = Math.min(6, queue.length);
+    // Thận trọng: 2 luồng, nghỉ 1–3 giây giữa các lượt (mở trang: 3–6 giây); tự quét tối đa 60 TK/lần
+    if (auto && queue.length > 60) queue.length = 60;
+    const workers = Math.min(2, queue.length);
     await Promise.all(Array.from({ length: workers }, async (_, w) => {
-      if (w) await sleep(w * rnd(400, 900));
+      if (w) await sleep(w * rnd(1000, 2000));
       while (queue.length && !PMSCAN.stop) {
         if (auto && htmlFails >= 6 && (!req || fails >= 3)) break; // hết đường nhanh -> tự quét dừng, không mở trang
         const id = queue.shift();
-        await report(id, false);
+        await report2(id, false);
         await one(id);
-        if (queue.length && !PMSCAN.stop) await sleep(mode === 'tab' ? rnd(1500, 3000) : rnd(100, 300));
+        if (queue.length && !PMSCAN.stop) await sleep(mode === 'tab' ? rnd(3000, 6000) : rnd(1000, 3000));
       }
     }));
   } finally {
     if (bridgeFor != null && bridge != null) chrome.tabs.remove(bridge, () => void chrome.runtime.lastError);
     PMSCAN.running = false;
-    await report(null, true);
+    await report2(null, true);
   }
 }
 const ROLE_VI = { ADMIN: 'Quản trị viên', EMPLOYEE: 'Nhân viên', FINANCE_EDITOR: 'Tài chính (sửa)', FINANCE_ANALYST: 'Tài chính (xem)', DEVELOPER: 'Nhà phát triển', PARTNER_CENTER_ADMIN: 'Admin đối tác' };
@@ -1075,7 +1111,7 @@ async function loadSpend(since, until, preset) {
       return `${a.id}/insights?fields=spend&level=account&${q}`;
     });
     let results;
-    try { results = await graphBatch(token, urls, 4); }
+    try { results = await graphBatch(token, urls, 2); }
     catch (_) {
       // batch bị từ chối -> hỏi từng TK (song song 8)
       results = new Array(urls.length).fill(null);
