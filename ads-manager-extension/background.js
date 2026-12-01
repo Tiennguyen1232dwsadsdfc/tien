@@ -72,7 +72,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       onPmGraph(msg.probe, _sender && _sender.tab ? _sender.tab.id : null);
       return;
     case 'scanPM':
-      scanPM(msg.ids || []).catch(() => {});
+      scanPM(msg.ids || [], { apiOnly: !!msg.apiOnly }).catch(() => {});
       sendResponse({ ok: true });
       return;
     case 'stopScanPM':
@@ -359,7 +359,8 @@ async function loadAccounts(forceToken) {
     // Facebook BỎ HẲN trường khi giá trị rỗng (vd. TK không có MST) -> "có hỗ trợ trường" phải lấy từ kết quả dò
     const { fieldSupport = [], fieldErrors = {} } = await chrome.storage.local.get(['fieldSupport', 'fieldErrors']);
     SUPPORT = { tax: fieldSupport.includes('tax_id'), pm: fieldSupport.some(f => f.startsWith('all_payment_methods')), pmError: fieldErrors.all_payment_methods || null };
-    const { pmCache = {} } = await chrome.storage.local.get('pmCache');
+    const { pmCache = {}, pmGraphReq } = await chrome.storage.local.get(['pmCache', 'pmGraphReq']);
+    SUPPORT.pmReq = !!pmGraphReq;
     const accounts = raw.map(a => {
       const n = normalize(a), c = pmCache[n.id];
       // Thẻ đọc từ trang Thanh toán là chính xác nhất -> ưu tiên (API thường chỉ có thẻ mặc định)
@@ -612,23 +613,36 @@ function parsePmText(text, defStr) {
   const re2 = /"(?:last_four_digits|last4|last_four|lastFour|last_4|card_last_four)"\s*:\s*"?(\d{4})"?/g;
   while ((m = re2.exec(text))) {
     const obj = objectAround(text, m.index);
-    const br = obj.match(/"(?:card_association|credit_card_type|card_type|card_brand|association|brand)"\s*:\s*"([^"]+)"/);
-    const brandRaw = br ? br[1] : 'Thẻ';
-    const brand = brandRaw.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, c => c.toUpperCase()).replace(/^Mastercard$/i, 'Mastercard').replace(/^Visa$/i, 'Visa').replace(/^Jcb$/i, 'JCB').replace(/^Amex$|^American Express$/i, 'American Express');
+    const br = obj.match(/"(?:card_association_name|card_association|credit_card_type|card_type|card_brand|association|brand)"\s*:\s*"([^"]+)"/);
+    const brandRaw = br ? br[1] : '';
+    const brand = brandRaw ? brandRaw.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, c => c.toUpperCase()).replace(/^Jcb$/i, 'JCB').replace(/^Amex$|^American Express$/i, 'American Express') : 'Thẻ';
     const label = brand + ' ···· ' + m[1];
-    if (seen.has(label)) continue; seen.add(label);
     const em = obj.match(/"(?:exp_month|expiry_month|expiration_month|expMonth)"\s*:\s*"?(\d{1,2})"?/), ey = obj.match(/"(?:exp_year|expiry_year|expiration_year|expYear)"\s*:\s*"?(\d{2,4})"?/);
+    const ex2 = !em && obj.match(/"expires"\s*:\s*"(\d{1,2})\/(\d{2,4})"/);
     const isDefault = /"(is_default|is_primary|isDefault|is_primary_payment_method|is_primary_funding_source)"\s*:\s*true/.test(obj);
     const unverified = /"is_verified"\s*:\s*false/.test(obj);
-    out.push({ kind: 'card', label, sub: [em && ey ? 'HH ' + em[1] + '/' + String(ey[1]).slice(-2) : '', unverified ? 'chưa xác minh' : ''].filter(Boolean).join(' · '), isDefault });
+    const expired = /"is_expired"\s*:\s*true/.test(obj);
+    const sub = [em && ey ? 'HH ' + em[1] + '/' + String(ey[1]).slice(-2) : (ex2 ? 'HH ' + ex2[1] + '/' + String(ex2[2]).slice(-2) : ''), expired ? 'hết hạn' : '', unverified ? 'chưa xác minh' : ''].filter(Boolean).join(' · ');
+    // Cùng 4 số đuôi = cùng thẻ (một phản hồi có thể nhắc 1 thẻ ở nhiều chỗ) -> gộp
+    const dup = out.find(x => x.kind === 'card' && x.label.endsWith('···· ' + m[1]));
+    if (dup) { if (dup.label.startsWith('Thẻ ') && brandRaw) dup.label = label; if (!dup.sub) dup.sub = sub; if (isDefault) dup.isDefault = true; continue; }
+    const seenDs = [...seen].find(k => k.endsWith('···· ' + m[1]) || /\d{4}$/.test(k) && k.endsWith(m[1]));
+    if (seenDs) continue; // đã có từ display_string
+    seen.add(label);
+    out.push({ kind: 'card', label, sub, isDefault });
   }
   const pre = /"email_address"\s*:\s*"([^"]+@[^"]+)"/g;
   while ((m = pre.exec(text))) {
     const key = 'pp:' + m[1]; if (seen.has(key)) continue; seen.add(key);
     out.push({ kind: 'paypal', label: 'PayPal ' + m[1], sub: '', isDefault: /"(is_default|is_primary)"\s*:\s*true/.test(objectAround(text, m.index)) });
   }
+  // Thẻ chính: object "primary_funding_source":{...last_four_digits...} trong phản hồi, hoặc trùng thẻ mặc định API
   if (out.length && !out.some(x => x.isDefault)) {
-    const d = defStr ? out.find(x => x.label === String(defStr).replace(/\s*[*•·x]+\s*/i, ' ···· ').replace(/\s+/g, ' ')) : null;
+    let last4 = null;
+    const pf = text.match(/"primary_funding_source"\s*:\s*\{/);
+    if (pf) { const obj = objectAround(text, pf.index + pf[0].length); const l4 = obj.match(/"(?:last_four_digits|last4|last_four)"\s*:\s*"?(\d{4})"?/); if (l4) last4 = l4[1]; }
+    if (!last4 && defStr) { const l4 = String(defStr).match(/(\d{4})\s*$/); if (l4) last4 = l4[1]; }
+    const d = last4 ? out.find(x => x.kind === 'card' && x.label.endsWith(last4)) : null;
     (d || out[0]).isDefault = true;
   }
   out.sort((a, b) => (b.isDefault ? 1 : 0) - (a.isDefault ? 1 : 0));
@@ -719,16 +733,19 @@ async function replayPm(tid, req, id) {
 }
 // Quét thẻ: lần đầu mở ngầm 1 trang Thanh toán để học request; các TK còn lại hỏi thẳng bằng
 // request ngầm (nhanh, không mở trang). Không học được / bị từ chối -> mở từng trang như cũ.
-async function scanPM(ids) {
+async function scanPM(ids, opts) {
+  opts = opts || {};
   if (PMSCAN.running) return;
   PMSCAN.running = true; PMSCAN.stop = false;
   const total = ids.length; let done = 0, hit = 0, mode = 'tab', bridge = null, bridgeFor = null, fails = 0;
-  const report = (current, finished) => chrome.storage.local.set({ pmScan: { running: !finished, total, done, hit, mode, current: current || null, at: Date.now() } });
+  const auto = !!opts.apiOnly;
+  const report = (current, finished) => chrome.storage.local.set({ pmScan: { running: !finished, total, done, hit, mode, auto, current: current || null, at: Date.now() } });
   const getReq = async () => (await chrome.storage.local.get('pmGraphReq')).pmGraphReq || null;
   const cacheOf = async id => ((await chrome.storage.local.get('pmCache')).pmCache || {})[id];
   await report(null, false);
   try {
     let req = await getReq();
+    if (auto && !req) { PMSCAN.running = false; return; } // chưa học được request -> không tự quét
     for (const id of ids) {
       if (PMSCAN.stop) break;
       await report(id, false);
@@ -744,9 +761,9 @@ async function scanPM(ids) {
       if (!ok && req && bridge) {
         mode = 'api';
         try { ok = await replayPm(bridge, req, id); fails = ok ? 0 : fails + 1; } catch (_) { fails++; }
-        if (fails >= 3) { req = null; mode = 'tab'; }
+        if (fails >= 3) { if (auto) break; req = null; mode = 'tab'; } // tự quét: bị từ chối thì dừng, không mở trang
       }
-      if (!ok && !req) {
+      if (!ok && !req && !auto) {
         mode = 'tab';
         await openBillingTab(id, false);
         req = await getReq();

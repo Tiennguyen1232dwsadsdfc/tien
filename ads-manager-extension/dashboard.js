@@ -461,6 +461,7 @@ function load(forceToken) {
     if (chrome.runtime.lastError) { showNotice(chrome.runtime.lastError.message, true); return; }
     if (!res.ok) { showNotice(res.error, true); return; }
     hideNotice(); DATA = res.data; render(); if (RANGE) loadSpend(); else showSupportNotice();
+    autoScanPM();
   });
 }
 function loadBM(reprobe) {
@@ -671,11 +672,23 @@ function exportCardStats() {
       csv(r.accs.filter(x => !x.isDefault).map(x => `${x.a.name} (${x.a.accountId})`).join(' | '))]), 'thong-ke-the');
 }
 
+// Tự hỏi ngầm thẻ cho các TK chưa có (khi đã học được request) — không mở trang, chạy 1 lần mỗi lần mở bảng.
+let AUTO_PM_DONE = false;
+function autoScanPM() {
+  if (AUTO_PM_DONE || PM_SCANNING || !DATA || !DATA.support || !DATA.support.pmReq) return;
+  const ids = currentAccounts().filter(a => a.paymentSource !== 'page').map(a => a.id);
+  if (!ids.length) return;
+  AUTO_PM_DONE = true;
+  chrome.runtime.sendMessage({ type: 'scanPM', ids, apiOnly: true }, () => void chrome.runtime.lastError);
+}
+
 // ==== Quét thẻ: đọc mục "Phương thức thanh toán" trên trang Thanh toán của từng TK ====
 let PM_SCANNING = false;
 function toggleScanPM() {
   if (PM_SCANNING) { chrome.runtime.sendMessage({ type: 'stopScanPM' }); showNotice('Đang dừng quét thẻ…'); return; }
-  const rows = SELECTED.size ? currentAccounts().filter(a => SELECTED.has(a.id)) : visibleAccounts();
+  let rows = SELECTED.size ? currentAccounts().filter(a => SELECTED.has(a.id)) : visibleAccounts();
+  // Không tích chọn: ưu tiên các TK chưa đọc được thẻ; nếu tất cả đã có thì quét lại toàn bộ đang hiển thị
+  if (!SELECTED.size) { const miss = rows.filter(a => a.paymentSource !== 'page'); if (miss.length) rows = miss; }
   if (!rows.length) { showNotice('Không có tài khoản nào để quét.', true); return; }
   const ids = rows.map(a => a.id);
   const mins = Math.ceil(ids.length * 10 / 60);
@@ -689,10 +702,10 @@ function onPmScanProgress(s) {
   $('scanPmBtn').classList.toggle('primary', PM_SCANNING);
   if (PM_SCANNING) {
     const a = s.current ? currentAccounts().find(x => x.id === s.current) : null;
-    showNotice(`Đang quét thẻ (${s.mode === 'api' ? 'hỏi ngầm, không mở trang' : 'mở ngầm trang Thanh toán'}): ${s.done}/${s.total} xong, đọc được ${s.hit}. Đang xử lý: ${a ? a.name : (s.current || '…')}`);
+    showNotice(`${s.auto ? 'Đang tự cập nhật thẻ ngầm' : 'Đang quét thẻ'} (${s.mode === 'api' ? 'hỏi ngầm, không mở trang' : 'mở ngầm trang Thanh toán'}): ${s.done}/${s.total} xong, đọc được ${s.hit}. Đang xử lý: ${a ? a.name : (s.current || '…')}`);
     return;
   }
-  showNotice(`Quét thẻ xong: đọc được ${s.hit}/${s.done} tài khoản. Đang cập nhật bảng…`);
+  showNotice(`${s.auto ? 'Tự cập nhật thẻ' : 'Quét thẻ'} xong: đọc được ${s.hit}/${s.done} tài khoản. Đang cập nhật bảng…`);
   load(false);
 }
 function spent(a) { if (!RANGE) return a.amountSpent; return a.id in SPEND ? SPEND[a.id] : undefined; }
