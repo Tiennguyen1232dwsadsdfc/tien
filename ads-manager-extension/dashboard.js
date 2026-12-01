@@ -472,7 +472,7 @@ function load(forceToken) {
     if (chrome.runtime.lastError) { showNotice(chrome.runtime.lastError.message, true); return; }
     if (!res.ok) { showNotice(res.error, true); return; }
     hideNotice(); DATA = res.data; render(); if (RANGE) loadSpend(); else showSupportNotice();
-    autoScanPM();
+    // KHÔNG tự quét thẻ khi mở bảng — chỉ quét khi người dùng bấm "Quét thẻ".
   });
 }
 function loadBM(reprobe) {
@@ -483,7 +483,7 @@ function loadBM(reprobe) {
     if (!res || !res.ok) { showNotice((res && res.error) || 'Lỗi tải BM', true); return; }
     BM = res.data; if (SUB === 'bm') render();
     if (SCANNING) return; // đang quét: giữ thông báo tiến độ
-    autoScanBM();
+    // KHÔNG tự quét giới hạn BM khi mở bảng — chỉ quét khi người dùng bấm "Quét giới hạn BM".
     // Báo rõ Facebook có trả trường ẩn (loại BM / hạn chế) hay không, để biết cột nào có dữ liệu thật.
     const bs = BM.businesses || [], n = bs.length;
     const ex = (BM.extraFields || []).filter(f => /limit|restrict|status|integrity|can_create/.test(f));
@@ -647,7 +647,7 @@ function showSupportNotice() {
   if (PM_SCANNING) return;
   const sp = (DATA && DATA.support) || null;
   const scanned = currentAccounts().filter(a => a.paymentSource === 'page').length;
-  if (sp && sp.pm === false && !scanned) showNotice('API Facebook chỉ trả thẻ mặc định cho token này. Bấm "Quét thẻ" để đọc đủ thẻ chính + thẻ phụ từ trang Thanh toán (tích chọn TK để quét riêng, không tích = quét các TK đang hiển thị).');
+  if (sp && sp.pm === false && !scanned) showNotice('API Facebook chỉ trả thẻ mặc định. Khi cần đủ thẻ chính + thẻ phụ, tích chọn TK rồi bấm "Quét thẻ" (không tích = quét các TK đang hiển thị chưa có thẻ). Tiện ích không tự quét.');
 }
 
 // ==== Thống kê thẻ: mỗi thẻ gắn vào những TK nào ====
