@@ -79,8 +79,11 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       PMSCAN.stop = true;
       sendResponse({ ok: true });
       return;
+    case 'diagBm':
+      diagBm(msg.id).then(d => sendResponse({ ok: true, data: d })).catch(e => sendResponse({ ok: false, error: e.message }));
+      return true;
     case 'scanBM':
-      scanBM(msg.ids || []).catch(() => {});
+      scanBM(msg.ids || [], { apiOnly: !!msg.apiOnly }).catch(() => {});
       sendResponse({ ok: true });
       return;
     case 'stopScanBM':
@@ -429,31 +432,48 @@ function onBmProbe(p, tabId) {
   PROBE_CHAIN = PROBE_CHAIN.then(() => onBmProbeNow(p, tabId)).catch(() => {});
   return PROBE_CHAIN;
 }
+// Ứng viên request theo BM (trong bộ nhớ): mọi phản hồi có khóa "*limit*" trên trang Cài đặt,
+// để khi giao diện cho biết số thật thì đối chiếu -> học đúng khóa + request.
+const BM_CANDS = {};
 async function onBmProbeNow(p, tabId) {
   if (!p || !Array.isArray(p.keys)) return null;
   const bid = p.bid || p.vbid || null;
-  const { bmLimits = {}, bmProbeLog = [] } = await chrome.storage.local.get(['bmLimits', 'bmProbeLog']);
+  const { bmLimits = {}, bmProbeLog = [], bmGraphReq, bmLimitKey } = await chrome.storage.local.get(['bmLimits', 'bmProbeLog', 'bmGraphReq', 'bmLimitKey']);
+  const isLimitKey = k => LIMIT_KEY.test(k) || (bmLimitKey && k === bmLimitKey);
   let found = null, restricted = null;
   for (const [k, v] of p.keys) {
     const n = Number(v);
-    if (found == null && LIMIT_KEY.test(k) && Number.isInteger(n) && n >= 0 && n <= 100000) found = { key: k, limit: n };
+    if (found == null && isLimitKey(k) && Number.isInteger(n) && n >= 0 && n <= 100000) found = { key: k, limit: n };
     if (/^(is_)?restricted$|is_disabled_for_integrity/i.test(k) && (v === 'true' || v === 'false')) restricted = v === 'true';
   }
+  const isDom = p.friendly === 'dom';
   bmProbeLog.push({ at: Date.now(), bid, friendly: p.friendly || null, docId: p.docId || null, page: p.page || null, keys: p.keys.slice(0, 40) });
   const upd = { bmProbeLog: bmProbeLog.slice(-60) };
+  if (bid && p.req && p.req.body && !isDom) {
+    (BM_CANDS[bid] = (BM_CANDS[bid] || []).slice(-9)).push({ keys: p.keys, req: p.req, friendly: p.friendly || null });
+  }
   if (bid && (found || restricted != null)) {
     const cur = bmLimits[bid] || {};
-    if (found) { cur.limit = found.limit; cur.key = found.key; }
+    // Số đọc từ giao diện là chắc nhất -> ghi đè; GraphQL chỉ ghi khi chưa có bản giao diện
+    if (found && (isDom || !cur.dom)) { cur.limit = found.limit; cur.key = found.key; cur.dom = isDom || !!cur.dom; }
     if (restricted != null) cur.restricted = restricted;
     cur.at = Date.now();
     bmLimits[bid] = cur; upd.bmLimits = bmLimits;
   }
-  // Học request: chỉ giữ khi body có chứa business_id (để thay ID cho BM khác)
-  if (p.req && p.req.body && bid && found) {
+  const learn = (req, key, friendly) => {
     try {
-      const vars = new URLSearchParams(p.req.body).get('variables') || '';
-      if (vars.includes(bid)) upd.bmGraphReq = { url: p.req.url || null, body: p.req.body, bid, friendly: p.friendly || null, at: Date.now() };
+      const vars = new URLSearchParams(req.body).get('variables') || '';
+      if (vars.includes(bid)) { upd.bmGraphReq = { url: req.url || null, body: req.body, bid, key, friendly: friendly || null, at: Date.now() }; if (key && !LIMIT_KEY.test(key)) upd.bmLimitKey = key; return true; }
     } catch (_) {}
+    return false;
+  };
+  // Học request: (a) phản hồi có khóa giống giới hạn; (b) giao diện cho số N -> tìm ứng viên có khóa *limit* = N
+  if (bid && found && !isDom && p.req && p.req.body) learn(p.req, found.key, p.friendly);
+  else if (bid && isDom && found && (!bmGraphReq || bmGraphReq.bid === bid)) {
+    const n = found.limit;
+    outer: for (const c of (BM_CANDS[bid] || [])) {
+      for (const [k, v] of c.keys) if (/limit/i.test(k) && Number(v) === n && !/^(dispatch_limit|limit)$/i.test(k)) { if (learn(c.req, k, c.friendly)) break outer; }
+    }
   }
   await chrome.storage.local.set(upd);
   if (bid && found && SCAN.waiting[bid]) SCAN.waiting[bid]();
@@ -461,6 +481,18 @@ async function onBmProbeNow(p, tabId) {
   return found;
 }
 
+// Chẩn đoán BM: những gì đã học/đọc được + nhật ký các khóa "*limit*" thấy trên trang Cài đặt.
+async function diagBm(id) {
+  const st = await chrome.storage.local.get(['bmFieldSupport', 'bmGraphReq', 'bmLimitKey', 'bmLimits', 'bmProbeLog']);
+  const limits = st.bmLimits || {};
+  return {
+    id, fields: st.bmFieldSupport || [],
+    learned: st.bmGraphReq ? { friendly: st.bmGraphReq.friendly, key: st.bmGraphReq.key || null, from: st.bmGraphReq.bid, at: st.bmGraphReq.at } : null,
+    limitKey: st.bmLimitKey || null,
+    cached: Object.keys(limits).length, cache: id ? limits[id] || null : null,
+    log: (st.bmProbeLog || []).slice(-12)
+  };
+}
 // Mở ngầm trang Cài đặt doanh nghiệp của 1 BM (tab nền), chờ hook.js bắt được giới hạn
 // (hoặc hết giờ). keep=true: giữ tab lại (dùng làm "cầu" gửi request cho BM khác).
 function openBmTab(id, keep) {
@@ -497,16 +529,19 @@ async function replayBm(tid, req, id) {
 }
 // Quét giới hạn tạo TKQC: lần đầu mở ngầm 1 trang để học request; các BM còn lại hỏi thẳng
 // qua request ngầm (nhanh, không mở trang). Nếu không học được thì mở từng trang như cũ.
-async function scanBM(ids) {
+async function scanBM(ids, opts) {
+  opts = opts || {};
   if (SCAN.running) return;
   SCAN.running = true; SCAN.stop = false;
   const total = ids.length; let done = 0, hit = 0, mode = 'tab', bridge = null, bridgeFor = null, fails = 0;
-  const report = (current, finished) => chrome.storage.local.set({ bmScan: { running: !finished, total, done, hit, mode, current: current || null, at: Date.now() } });
+  const auto = !!opts.apiOnly;
+  const report = (current, finished) => chrome.storage.local.set({ bmScan: { running: !finished, total, done, hit, mode, auto, current: current || null, at: Date.now() } });
   const getReq = async () => (await chrome.storage.local.get('bmGraphReq')).bmGraphReq || null;
   const limitOf = async id => ((await chrome.storage.local.get('bmLimits')).bmLimits || {})[id];
   await report(null, false);
   try {
     let req = await getReq();
+    if (auto && !req) { SCAN.running = false; return; }
     for (const id of ids) {
       if (SCAN.stop) break;
       await report(id, false);
@@ -522,9 +557,9 @@ async function scanBM(ids) {
         mode = 'api';
         try { ok = !!(await replayBm(bridge, req, id)); fails = ok ? 0 : fails + 1; }
         catch (_) { fails++; }
-        if (fails >= 3) { req = null; mode = 'tab'; } // request hết hạn/không chạy -> quay về mở trang
+        if (fails >= 3) { if (auto) break; req = null; mode = 'tab'; } // request hết hạn/không chạy -> quay về mở trang
       }
-      if (!ok && !req) {
+      if (!ok && !req && !auto) {
         mode = 'tab';
         await openBmTab(id, false);
         if (!req) req = await getReq(); // trang vừa mở có thể đã dạy được request
@@ -849,7 +884,8 @@ async function loadBM(reprobe) {
         link: b.link || null
       };
     });
-    return { fetchedAt: Date.now(), businesses, extraFields: extra };
+    const { bmGraphReq } = await chrome.storage.local.get('bmGraphReq');
+    return { fetchedAt: Date.now(), businesses, extraFields: extra, hasReq: !!bmGraphReq };
   });
 }
 

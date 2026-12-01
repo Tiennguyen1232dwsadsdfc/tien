@@ -53,7 +53,7 @@
     return meta;
   }
   var LIMIT_KEY = /(ad_?account|adaccount).*limit|limit.*(ad_?account|adaccount)|creation_limit/i;
-  var reqSent = false;
+  var reqSent = 0;
   function scanResp(text, meta) {
     if (typeof text !== 'string' || text.length > 4000000) return;
     scanBilling(text, meta);
@@ -74,8 +74,10 @@
     var msg = { bid: bizId(), vbid: meta.vbid, friendly: meta.friendly, docId: meta.docId, keys: keys, page: location.pathname };
     // Request nào trả về giới hạn tạo TKQC thì gửi kèm nguyên văn (url + body) để service worker
     // hỏi lại cho các BM khác mà không phải mở trang — chỉ gửi 1 lần mỗi trang.
-    if (!reqSent && meta.raw && meta.raw.length < 60000 && keys.some(function (kv) { return LIMIT_KEY.test(kv[0]); })) {
-      reqSent = true; msg.req = { url: meta.url || null, body: meta.raw };
+    // Gửi kèm request cho mọi phản hồi có khóa "*limit*" (tối đa 8/trang): service worker sẽ đối chiếu
+    // giá trị với số đọc được trên giao diện để tự nhận ra đúng khóa + request cần học.
+    if (reqSent < 8 && meta.raw && meta.raw.length < 60000 && keys.some(function (kv) { return /limit/i.test(kv[0]); })) {
+      reqSent++; msg.req = { url: meta.url || null, body: meta.raw };
     }
     try { window.postMessage({ __adsmgr_bmprobe: msg }, '*'); } catch (e) {}
   }

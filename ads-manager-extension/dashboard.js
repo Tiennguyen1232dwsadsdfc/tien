@@ -164,6 +164,9 @@ async function init() {
   setupSpendCapMenu();
 
   $('scanBmBtn').addEventListener('click', toggleScanBM);
+  $('bmDiagBtn').addEventListener('click', runBmDiag);
+  $('bmDiagClose').addEventListener('click', () => $('bmDiagModal').hidden = true);
+  $('bmDiagClose2').addEventListener('click', () => $('bmDiagModal').hidden = true);
   $('scanPmBtn').addEventListener('click', toggleScanPM);
   $('cardStatsBtn').addEventListener('click', openCardStats);
   $('cardClose').addEventListener('click', () => $('cardModal').hidden = true);
@@ -210,6 +213,7 @@ async function init() {
     $('foot-note').hidden = SUB !== 'ca-nhan';
     $('colBtn').style.display = SUB === 'ca-nhan' ? '' : 'none';
     $('scanBmBtn').style.display = SUB === 'bm' ? '' : 'none';
+    $('bmDiagBtn').style.display = SUB === 'bm' ? '' : 'none';
     $('scanPmBtn').style.display = SUB === 'ca-nhan' ? '' : 'none';
     $('cardStatsBtn').style.display = SUB === 'ca-nhan' ? '' : 'none';
     if (SUB === 'bm' && !BM) loadBM();
@@ -472,6 +476,7 @@ function loadBM(reprobe) {
     if (!res || !res.ok) { showNotice((res && res.error) || 'Lỗi tải BM', true); return; }
     BM = res.data; if (SUB === 'bm') render();
     if (SCANNING) return; // đang quét: giữ thông báo tiến độ
+    autoScanBM();
     // Báo rõ Facebook có trả trường ẩn (loại BM / hạn chế) hay không, để biết cột nào có dữ liệu thật.
     const bs = BM.businesses || [], n = bs.length;
     const ex = (BM.extraFields || []).filter(f => /limit|restrict|status|integrity|can_create/.test(f));
@@ -497,6 +502,33 @@ function toggleScanBM() {
   if (!confirm(`Quét ${ids.length} BM${missing.length && missing.length < bs.length ? ' (chưa có giới hạn)' : ''}?\n\nLần đầu tiện ích mở NGẦM 1 trang Cài đặt doanh nghiệp (tab nền, không chuyển tab của bạn) để học cách Facebook lấy "Giới hạn tạo tài khoản quảng cáo"; các BM còn lại được hỏi thẳng bằng request ngầm, không mở trang (~1–2 giây/BM).\n\nCó thể bấm nút lần nữa để dừng.`)) return;
   chrome.runtime.sendMessage({ type: 'scanBM', ids }, () => void chrome.runtime.lastError);
 }
+// Tự hỏi ngầm giới hạn cho các BM chưa có (khi đã học được request) — 1 lần mỗi lần mở bảng.
+let AUTO_BM_DONE = false;
+function autoScanBM() {
+  if (AUTO_BM_DONE || SCANNING || !BM || !BM.hasReq) return;
+  const ids = (BM.businesses || []).filter(b => b.limitSource !== 'scan').map(b => b.id);
+  if (!ids.length) return;
+  AUTO_BM_DONE = true;
+  chrome.runtime.sendMessage({ type: 'scanBM', ids, apiOnly: true }, () => void chrome.runtime.lastError);
+}
+function runBmDiag() {
+  const b = ((BM && BM.businesses) || [])[0];
+  const pre = $('bmDiag'); $('bmDiagModal').hidden = false; pre.textContent = 'Đang đọc…';
+  chrome.runtime.sendMessage({ type: 'diagBm', id: b ? b.id : null }, res => {
+    if (!res || !res.ok) { pre.textContent = 'Lỗi: ' + ((res && res.error) || 'không phản hồi'); return; }
+    const d = res.data, L = [];
+    const bs = (BM && BM.businesses) || [];
+    L.push(`Phiên bản ${chrome.runtime.getManifest().version} · ${bs.length} BM · đã có giới hạn: ${bs.filter(x => x.limit).length} (từ trang Cài đặt: ${bs.filter(x => x.limitSource === 'scan').length})`);
+    L.push('1) Trường ẩn API trả về: ' + (d.fields.length ? d.fields.join(', ') : '(không có)'));
+    L.push('2) Request đã học từ trang Cài đặt: ' + (d.learned ? `${d.learned.friendly || '?'} · khóa ${d.learned.key || '?'} · từ BM ${d.learned.from} · ${new Date(d.learned.at).toLocaleString('vi-VN')}` : 'CHƯA học được'));
+    L.push('3) Khóa giới hạn đã nhận ra: ' + (d.limitKey || '(mặc định: *ad_account*limit* / creation_limit)'));
+    L.push(`4) Đã lưu giới hạn cho ${d.cached} BM` + (d.cache ? ` · BM đầu bảng: ${JSON.stringify(d.cache)}` : ''));
+    L.push('5) Nhật ký khóa "*limit*" thấy trên trang Cài đặt (mới nhất):');
+    if (!(d.log || []).length) L.push('   (chưa thấy — tiện ích chưa từng mở trang Cài đặt doanh nghiệp sau khi cài bản này; bấm "Quét giới hạn BM")');
+    (d.log || []).forEach(x => L.push(`   - ${new Date(x.at).toLocaleTimeString('vi-VN')} BM ${x.bid || '?'} · ${x.friendly || '?'} · ${(x.keys || []).map(kv => kv[0] + '=' + kv[1]).join(', ')}`));
+    pre.textContent = L.join('\n');
+  });
+}
 function onScanProgress(s) {
   if (!s) return;
   SCANNING = !!s.running;
@@ -504,7 +536,7 @@ function onScanProgress(s) {
   $('scanBmBtn').classList.toggle('primary', SCANNING);
   if (SCANNING) {
     const name = s.current && BM ? ((BM.businesses || []).find(b => b.id === s.current) || {}).name : null;
-    showNotice(`Đang quét giới hạn BM (${s.mode === 'api' ? 'hỏi ngầm, không mở trang' : 'mở ngầm trang Cài đặt'}): ${s.done}/${s.total} xong, đọc được ${s.hit}. Đang xử lý: ${name || s.current || '…'}`);
+    showNotice(`${s.auto ? 'Đang tự cập nhật giới hạn BM ngầm' : 'Đang quét giới hạn BM'} (${s.mode === 'api' ? 'hỏi ngầm, không mở trang' : 'mở ngầm trang Cài đặt'}): ${s.done}/${s.total} xong, đọc được ${s.hit}. Đang xử lý: ${name || s.current || '…'}`);
     return;
   }
   if (s.hit > 0) { showNotice(`Quét xong: đọc được giới hạn tạo TKQC của ${s.hit}/${s.done} BM. Đang cập nhật bảng…`); loadBM(); return; }
