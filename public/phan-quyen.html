@@ -253,7 +253,7 @@ function sampleVal(it, i) {
   }
 }
 function load() { try { S = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch { S = seed(); } }
-function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
 load();
 const emp = id => S.emps.find(e => e.id === id);
 
@@ -476,8 +476,8 @@ function renderTab(u, itemId) {
   return head + `<table><thead><tr><th>Nhân viên</th><th>Phòng · Team</th><th>${esc(it.col)}</th><th></th></tr></thead><tbody>
     ${rows.map(t => {
       const c = can(u, itemId, 'edit', t);
-      return `<tr><td><b>${esc(t.name)}</b></td><td class="sub">${esc(t.phong)} · ${esc(t.team)}</td><td>${esc(S.data[itemId][t.id])}</td>
-        <td>${c.ok ? `<button class="btn sm pri" data-edit="${itemId}" data-t="${t.id}">✎ Sửa</button>` : `<span class="lock" title="${esc(c.steps.map(s => s[1]).join(' → '))}">🔒 chỉ xem</span> <button class="btn sm" data-why="${t.id}">vì sao?</button>`}</td></tr>`;
+      return `<tr><td><b>${esc(t.name)}</b></td><td class="sub">${esc(t.phong)} · ${esc(t.team)}</td><td>${S.editing === t.id ? `<input id="editval" class="search" style="margin:0" value="${esc(S.data[itemId][t.id])}">` : esc(S.data[itemId][t.id])}</td>
+        <td>${c.ok ? (S.editing === t.id ? `<button class="btn sm pri" data-savedit="${itemId}" data-t="${t.id}">Lưu</button> <button class="btn sm" data-canceledit="1">Hủy</button>` : `<button class="btn sm pri" data-edit="${itemId}" data-t="${t.id}">✎ Sửa</button>`) : `<span class="lock" title="${esc(c.steps.map(s => s[1]).join(' → '))}">🔒 chỉ xem</span> <button class="btn sm" data-why="${t.id}">vì sao?</button>`}</td></tr>`;
     }).join('')}</tbody></table>${hidden ? `<p class="sub">${hidden} nhân sự ngoài phạm vi ${SC_NAME[r.sc]} không hiển thị.</p>` : ''}<div id="why"></div></div>`;
 }
 
@@ -580,7 +580,7 @@ function setOvr(uid, itemId, lv, sc) {
   S.ovr[uid][itemId] = [lv ?? cur[0], sc ?? (cur[1] || 'minh')];
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-mode],[data-sel],[data-setlv],[data-setsc],[data-unset],[data-toggle],[data-grp],[data-grpclear],[data-clear],[data-goas],[data-gocfg],[data-astab],[data-cell],[data-edit],[data-editglobal],[data-why]');
+  const b = e.target.closest('[data-mode],[data-sel],[data-setlv],[data-setsc],[data-unset],[data-toggle],[data-grp],[data-grpclear],[data-clear],[data-goas],[data-gocfg],[data-astab],[data-cell],[data-edit],[data-savedit],[data-canceledit],[data-editglobal],[data-why]');
   if (!b) return;
   const d = b.dataset;
   if (d.mode) S.mode = d.mode;
@@ -595,18 +595,20 @@ document.addEventListener('click', e => {
     toast(`Đặt cả nhóm ${g.name}: ${LV[+d.v]} · ${SC_NAME[sc]}`);
   }
   else if (d.grpclear) { GROUPS.find(x => x.id === d.grpclear).items.forEach(it => S.ovr[S.sel] && delete S.ovr[S.sel][it.id]); }
-  else if (d.clear) { if (confirm('Xóa toàn bộ quyền riêng của người này?')) S.ovr[d.clear] = {}; }
+  else if (d.clear) { S.ovr[d.clear] = {}; toast('Đã xóa hết quyền riêng → theo vai trò'); }
   else if (d.goas) { S.as = d.goas; S.mode = 'as'; }
   else if (d.gocfg) { S.sel = d.gocfg; S.mode = 'config'; }
-  else if (d.astab) S.asTab = d.astab;
+  else if (d.astab) { S.asTab = d.astab; S.editing = null; }
   else if (d.cell) {
     const u = emp(S.as), t = emp(d.cell), i = +d.d;
     serverSave(u, 'bangcong', t, () => { const a = S.bc[t.id]; a[i] = CELL_CYCLE[(CELL_CYCLE.indexOf(a[i]) + 1) % CELL_CYCLE.length]; });
   }
-  else if (d.edit) {
-    const u = emp(S.as), t = emp(d.t);
-    const v = prompt(`${ITEMS[d.edit].name} của ${t.name}:`, S.data[d.edit][t.id]);
-    if (v != null) serverSave(u, d.edit, t, () => { S.data[d.edit][t.id] = v; });
+  else if (d.edit) S.editing = d.t;
+  else if (d.canceledit) S.editing = null;
+  else if (d.savedit) {
+    const u = emp(S.as), t = emp(d.t), v = $('#editval').value;
+    serverSave(u, d.savedit, t, () => { S.data[d.savedit][t.id] = v; toast('Đã lưu'); });
+    S.editing = null;
   }
   else if (d.editglobal) { serverSave(emp(S.as), d.editglobal, null, () => toast('Đã lưu')); }
   else if (d.why) {
@@ -625,7 +627,7 @@ document.addEventListener('change', e => {
 document.addEventListener('input', e => {
   if (e.target.id === 'q') { S.q = e.target.value; const pos = e.target.selectionStart; render(); const q = $('#q'); q.focus(); q.setSelectionRange(pos, pos); }
 });
-$('#reset').onclick = () => { if (confirm('Khôi phục dữ liệu & quyền mẫu?')) { S = seed(); render(); } };
+$('#reset').onclick = () => { S = seed(); render(); toast('Đã khôi phục dữ liệu & quyền mẫu'); };
 render();
 </script>
 </body>
