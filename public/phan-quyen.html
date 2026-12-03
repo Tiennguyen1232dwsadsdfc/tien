@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demo Phân quyền · Hệ thống G7</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔐</text></svg>">
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--card2:#f3f2ee;--ink:#1b1b1a;--ink2:#55534f;--muted:#8a8881;--line:#e4e2dc;
+--acc:#e0621d;--acc-soft:#fdeee5;--blue:#2a78d6;--blue-soft:#e8f1fc;--good:#13803a;--good-soft:#e6f5ea;--bad:#cf3434;--bad-soft:#fbeaea;--warn:#a86b00;--warn-soft:#fff4dc;--r:10px}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+button,select,input{font:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-weight:700;color:var(--acc)}.brand small{display:block;color:var(--muted);font-weight:500;font-size:11px;letter-spacing:.06em}
+.modes{display:flex;gap:6px;flex-wrap:wrap}
+.mode{border:1px solid var(--line);background:var(--card);padding:7px 14px;border-radius:8px;cursor:pointer;color:var(--ink2)}
+.mode.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.spacer{flex:1}
+.bugsel{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2)}
+.bugsel select{border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+.bugsel.active select{border-color:var(--bad);background:var(--bad-soft);color:var(--bad);font-weight:600}
+main{padding:18px 20px;max-width:1400px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 4px}h3{font-size:15px;margin:0}
+.sub{color:var(--muted);font-size:12px}
+.grid2{display:grid;grid-template-columns:290px 1fr;gap:14px;align-items:start}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.emp-list{max-height:calc(100vh - 160px);overflow:auto;padding:6px}
+.emp{display:flex;gap:10px;align-items:center;padding:8px;border-radius:8px;cursor:pointer}
+.emp:hover{background:var(--card2)}.emp.on{background:var(--acc-soft);outline:1px solid var(--acc)}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:12px;flex:none}
+.emp b{display:block;font-size:13px}.emp span{font-size:11px;color:var(--muted)}
+input.search{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px}
+.pill{display:inline-block;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:600;background:var(--card2);color:var(--ink2)}
+.pill.gd{background:#fde7d8;color:#b2470b}.pill.lp{background:#e6eefb;color:#2753a3}.pill.lt{background:#e9f6ef;color:#17703a}
+.pill.priv{background:#fff1c7;color:#8a6100}
+.grp{border:1px solid var(--line);border-radius:var(--r);margin-bottom:12px;overflow:hidden;background:var(--card)}
+.grp-h{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--card2);cursor:pointer;flex-wrap:wrap}
+.grp-h h3{flex:1;min-width:160px}
+.grp-h .eff{font-size:12px;color:var(--ink2)}
+.item{display:grid;grid-template-columns:minmax(200px,1.3fr) minmax(150px,.8fr) minmax(330px,1.6fr);gap:10px;padding:10px 14px;border-top:1px solid var(--line);align-items:center}
+@media(max-width:1100px){.item{grid-template-columns:1fr}}
+.item .nm b{font-size:13px}.item .nm .sub{display:block}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{border:0;background:var(--card);padding:4px 9px;font-size:12px;cursor:pointer;color:var(--ink2);border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+.seg button.on.l0{background:var(--bad-soft);color:var(--bad);font-weight:700}
+.seg button.on.l1{background:var(--warn-soft);color:var(--warn);font-weight:700}
+.seg button.on.l2{background:var(--good-soft);color:var(--good);font-weight:700}
+.seg button.on.sc{background:var(--blue-soft);color:var(--blue);font-weight:700}
+.ctrl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:15px;padding:2px 6px}.x:hover{color:var(--bad)}
+.tag{font-size:11px;padding:2px 7px;border-radius:6px;font-weight:600;white-space:nowrap}
+.tag.l0{background:var(--bad-soft);color:var(--bad)}.tag.l1{background:var(--warn-soft);color:var(--warn)}.tag.l2{background:var(--good-soft);color:var(--good)}
+.src{font-size:11px;color:var(--muted)}
+.btn{border:1px solid var(--line);background:var(--card);padding:6px 12px;border-radius:7px;cursor:pointer}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.btn.sm{padding:3px 9px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+/* xem như */
+.app{display:grid;grid-template-columns:220px 1fr;gap:14px;align-items:start}
+@media(max-width:900px){.app{grid-template-columns:1fr}}
+.nav .g{font-weight:700;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:10px 8px 4px}
+.nav .t{padding:7px 10px;border-radius:7px;cursor:pointer;display:flex;justify-content:space-between;gap:6px;align-items:center}
+.nav .t:hover{background:var(--card2)}.nav .t.on{background:var(--acc-soft);color:var(--acc);font-weight:600}
+.nav .hidden-g{opacity:.5}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+td.c,th.c{text-align:center}
+.cell{width:42px;height:30px;border-radius:6px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.cell.v1{background:var(--good-soft);color:var(--good)}.cell.v05{background:var(--warn-soft);color:var(--warn)}.cell.vP{background:var(--blue-soft);color:var(--blue)}.cell.v0{background:var(--bad-soft);color:var(--bad)}
+.cell:disabled{cursor:not-allowed;opacity:.75;border-style:dashed}
+.lock{color:var(--muted);font-size:12px}
+.note{padding:10px 12px;border-radius:8px;font-size:13px;margin:8px 0}
+.note.ok{background:var(--good-soft);color:var(--good)}.note.no{background:var(--bad-soft);color:var(--bad)}.note.info{background:var(--blue-soft);color:#24518d}.note.warn{background:var(--warn-soft);color:#7a5200}
+.steps{margin:8px 0 0;padding-left:20px}.steps li{margin:3px 0}
+.steps li.ok::marker{content:"✔ ";color:var(--good)}.steps li.no::marker{content:"✘ ";color:var(--bad)}.steps li.i::marker{content:"• ";color:var(--muted)}
+.form{display:grid;grid-template-columns:repeat(4,minmax(160px,1fr));gap:10px}
+@media(max-width:900px){.form{grid-template-columns:1fr 1fr}}
+.form label{font-size:12px;color:var(--muted);display:block;margin-bottom:3px}
+.form select{width:100%;padding:7px;border:1px solid var(--line);border-radius:7px}
+.test{display:grid;grid-template-columns:60px 1fr 110px 110px;gap:8px;padding:7px 4px;border-bottom:1px solid var(--line);font-size:13px;align-items:center}
+.res{font-weight:700}.res.p{color:var(--good)}.res.f{color:var(--bad)}
+.log{font-size:12px;color:var(--ink2);max-height:180px;overflow:auto}
+.log div{padding:3px 0;border-bottom:1px dashed var(--line)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin-top:6px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;max-width:90vw}
+.toast.show{opacity:1}
+ul.bugs li{margin:6px 0}
+code{background:var(--card2);padding:1px 5px;border-radius:4px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">🔐 HỆ THỐNG G7 · PHÂN QUYỀN<small>BẢN DEMO — TAB LỚN → TAB CON</small></div>
+  <div class="modes" id="modes"></div>
+  <div class="spacer"></div>
+  <div class="bugsel" id="bugsel" title="Chọn một lỗi để xem triệu chứng giống hệ thống thật">
+    Mô phỏng lỗi cũ:
+    <select id="bug"></select>
+  </div>
+  <button class="btn sm" id="reset">↺ Dữ liệu mẫu</button>
+</header>
+<main id="main"></main>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   1. DANH MỤC QUYỀN — TAB LỚN → TAB CON
+   lv: 0 = Ẩn, 1 = Xem, 2 = Sửa
+   sc: phạm vi dữ liệu: minh < team < phong < nhanh < vp < cty
+   ===================================================================== */
+const LV = ['Ẩn', 'Xem', 'Sửa'];
+const LV_ICON = ['✕', '👁', '✎'];
+const SC = ['minh', 'team', 'phong', 'nhanh', 'vp', 'cty'];
+const SC_NAME = { minh: 'Mình', team: 'Team', phong: 'Phòng', nhanh: 'Nhánh', vp: 'VP', cty: 'Toàn cty' };
+
+/* flags: gdOnly = chỉ Giám đốc; minLv = mức tối thiểu luôn có; noScope = dữ liệu chung không theo người;
+          protectGD = không ai (trừ GĐ) sửa được dữ liệu của Giám đốc */
+const GROUPS = [
+  { id: 'chiphi', icon: '💰', name: 'Chi phí', items: [
+    { id: 'cp_qc',    name: 'Chi phí quảng cáo', desc: 'chi phí QC theo ngày của từng nhân sự MKT', col: 'Chi phí hôm nay' },
+    { id: 'tk_qc',    name: 'Tài khoản QC',      desc: 'danh sách tài khoản quảng cáo, gán người dùng', col: 'Số TK' },
+    { id: 'tk_khoa',  name: 'TK bị khóa',        desc: 'truy lại TK bị khóa, lý do, kháng', col: 'TK khóa' },
+    { id: 'vi_ncc',   name: 'Ví NCC',            desc: 'thuê TK quảng cáo — ví, nạp ngân sách, đối chiếu', col: 'Số dư ví', priv: 1 },
+    { id: 'nap_tien', name: 'Nạp tiền',          desc: 'lệnh nạp TK qua nhóm Telegram NCC — tạo, duyệt, theo dõi', col: 'Lệnh nạp', priv: 1 },
+  ]},
+  { id: 'truyenthong', icon: '📢', name: 'Truyền thông', items: [
+    { id: 'tt_link',    name: 'Link quảng cáo',     desc: 'link landing / form theo sản phẩm', col: 'Link' },
+    { id: 'tt_kichban', name: 'Kịch bản & content', desc: 'kịch bản bán, content — gửi pháp chế duyệt', col: 'Bài' , priv: 1 },
+    { id: 'tt_page',    name: 'Bài đăng Zalo / Page', desc: 'lịch đăng, bài đã đăng', col: 'Bài đăng' },
+  ]},
+  { id: 'quydinh', icon: '📜', name: 'Quy định', items: [
+    { id: 'qd_noiquy',  name: 'Nội quy',   desc: 'nội quy công ty — mọi người luôn được xem', col: 'Văn bản', minLv: 1, noScope: 1 },
+    { id: 'qd_quytrinh',name: 'Quy trình', desc: 'quy trình phòng ban', col: 'Văn bản', noScope: 1 },
+  ]},
+  { id: 'solieu', icon: '📊', name: 'Số liệu', items: [
+    { id: 'hieusuat', name: 'Hiệu suất', desc: 'sức khỏe vận hành từng nhân sự theo ngày', col: 'Điểm', priv: 1 },
+    { id: 'kpi_mkt',  name: 'KPI MKT',   desc: 'báo cáo KPI phòng MKT gửi cấp trên', col: 'KPI %', priv: 1 },
+    { id: 'doanhso',  name: 'Doanh số Sale', desc: 'đơn chốt, doanh thu theo sale', col: 'Doanh số' },
+  ]},
+  { id: 'dongtien', icon: '💵', name: 'Dòng tiền', items: [
+    { id: 'thuchi',  name: 'Thu chi',   desc: 'phiếu thu / chi', col: 'Phiếu', priv: 1 },
+    { id: 'ungtien', name: 'Ứng tiền',  desc: 'đề nghị ứng — duyệt / từ chối', col: 'Đề nghị' },
+    { id: 'congno',  name: 'Công nợ NCC', desc: 'đối chiếu công nợ nhà cung cấp', col: 'Công nợ', priv: 1 },
+  ]},
+  { id: 'nhansu', icon: '👥', name: 'Nhân sự', items: [
+    { id: 'hoso',      name: 'Hồ sơ nhân sự', desc: 'sửa TẤT CẢ như GĐ (hồ sơ, cơ cấu, vai trò, mật khẩu, thêm/xóa) — trừ tài khoản Giám đốc', col: 'Hồ sơ', priv: 1, protectGD: 1 },
+    { id: 'cocau',     name: 'Phòng ban & Team', desc: 'cơ cấu phòng, team, leader', col: 'Phòng/Team', noScope: 1 },
+    { id: 'nhan_sp',   name: 'Nhân sản phẩm', desc: 'gán sản phẩm đang chạy cho nhân sự', col: 'SP đang chạy' },
+    { id: 'lichsu',    name: 'Lịch sử', desc: 'nhật ký thay đổi nhân sự', col: 'Thay đổi' },
+    { id: 'phanquyen', name: 'Phân quyền', desc: 'chỉ Giám đốc — luôn Ẩn với người khác', col: '—', gdOnly: 1, noScope: 1 },
+  ]},
+  { id: 'congluong', icon: '🗓️', name: 'Công & Lương', items: [
+    { id: 'lichlv',   name: 'Lịch làm việc', desc: 'tab luôn hiện cho mọi người — phạm vi ĐIỀN LỊCH CHO AI', col: 'Ca tuần này', minLv: 1 },
+    { id: 'bangcong', name: 'Bảng công (Chấm công)', desc: 'bảng công tháng + số nghỉ phép năm', col: 'Công', priv: 1, protectGD: 1 },
+    { id: 'maudon',   name: 'Mẫu đơn / Nghỉ phép', desc: 'đơn xin nghỉ, đi muộn, tăng ca — duyệt đơn', col: 'Đơn' },
+    { id: 'luong',    name: 'Lương', desc: 'bảng lương tháng — chỉ Xem là mọi ô khóa', col: 'Lương', priv: 1, protectGD: 1 },
+  ]},
+  { id: 'caidat', icon: '⚙️', name: 'Cài đặt', items: [
+    { id: 'api',    name: 'Kết nối API', desc: 'chỉ Giám đốc dùng được — người khác luôn Ẩn', col: '—', gdOnly: 1, noScope: 1 },
+    { id: 'cauhinh',name: 'Cấu hình hệ thống', desc: 'tên công ty, tháng làm việc, thông báo', col: '—', noScope: 1 },
+  ]},
+];
+const ITEMS = {}; GROUPS.forEach(g => g.items.forEach(it => { it.group = g.id; ITEMS[it.id] = it; }));
+
+/* =====================================================================
+   2. VAI TRÒ MẶC ĐỊNH (áp cho ai không có quyền riêng)
+   ===================================================================== */
+const ROLES = {
+  gd: { name: 'Giám đốc', cls: 'gd' },
+  lp: { name: 'Leader phòng', cls: 'lp' },
+  lt: { name: 'Leader team', cls: 'lt' },
+  nv: { name: 'Nhân viên', cls: '' },
+};
+// [lv, sc] mặc định theo vai trò; thiếu = Ẩn
+const ROLE_DEFAULT = {
+  nv: { cp_qc: [1, 'minh'], tk_qc: [1, 'minh'], tk_khoa: [1, 'minh'], tt_link: [1, 'cty'], tt_page: [1, 'cty'],
+        qd_noiquy: [1, 'cty'], qd_quytrinh: [1, 'cty'], doanhso: [1, 'minh'], ungtien: [2, 'minh'], nhan_sp: [1, 'minh'],
+        lichlv: [2, 'minh'], bangcong: [1, 'minh'], maudon: [2, 'minh'], luong: [1, 'minh'], hoso: [1, 'minh'], cocau: [1, 'cty'] },
+  lt: { cp_qc: [1, 'team'], tk_qc: [1, 'team'], tk_khoa: [1, 'team'], tt_link: [1, 'cty'], tt_page: [1, 'cty'],
+        qd_noiquy: [1, 'cty'], qd_quytrinh: [1, 'cty'], hieusuat: [1, 'team'], doanhso: [1, 'team'], ungtien: [2, 'minh'],
+        nhan_sp: [2, 'team'], lichlv: [2, 'team'], bangcong: [1, 'team'], maudon: [2, 'team'], luong: [1, 'minh'], hoso: [1, 'team'], cocau: [1, 'cty'] },
+  lp: { cp_qc: [1, 'phong'], tk_qc: [2, 'phong'], tk_khoa: [2, 'phong'], tt_link: [2, 'phong'], tt_kichban: [1, 'phong'], tt_page: [1, 'cty'],
+        qd_noiquy: [1, 'cty'], qd_quytrinh: [2, 'cty'], hieusuat: [1, 'phong'], kpi_mkt: [1, 'phong'], doanhso: [1, 'phong'], ungtien: [2, 'phong'],
+        nhan_sp: [2, 'phong'], lichsu: [1, 'phong'], lichlv: [2, 'phong'], bangcong: [1, 'phong'], maudon: [2, 'phong'], luong: [1, 'minh'],
+        hoso: [1, 'phong'], cocau: [1, 'cty'] },
+};
+
+/* =====================================================================
+   3. CƠ CẤU: VP → Nhánh → Phòng → Team
+   ===================================================================== */
+const SEED_EMP = [
+  ['gd', 'Nguyễn Văn Tiến', 'gd', 'VP Hà Nội', 'Ban Giám đốc', 'Ban GĐ', 'Ban GĐ', 'Giám đốc'],
+  ['ngan_kt', 'Lê Thị Ngân', 'nv', 'VP Hà Nội', 'Văn phòng', 'Kế Toán', 'Team Kế Toán', 'Nhân viên Kế Toán'],
+  ['hoa_kt', 'Trần Minh Hoa', 'nv', 'VP Hà Nội', 'Văn phòng', 'Kế Toán', 'Team Kế Toán', 'Nhân viên Kế Toán'],
+  ['tram_hr', 'Ngô Thị Ngọc Trâm', 'lp', 'VP Hà Nội', 'Văn phòng', 'HR', 'Team HR', 'Trưởng phòng HR'],
+  ['vuha', 'Vũ Hà', 'lp', 'VP Hà Nội', 'Chăm sóc', 'Phòng Vũ Hà', 'Team Tiểu Đêm', 'Trưởng phòng'],
+  ['ngan_cs', 'Nguyễn Thị Thủy Ngân', 'nv', 'VP Hà Nội', 'Chăm sóc', 'Phòng Vũ Hà', 'Team Tiểu Đêm', 'Nhân viên CSKH'],
+  ['ngan_lt', 'Hoàng Thị Ngân', 'lt', 'VP Hà Nội', 'Chăm sóc', 'Phòng Hồng Nhung', 'Team Hoàng Ngân', 'Leader team'],
+  ['thu_cs', 'Phạm Thu', 'nv', 'VP Hà Nội', 'Chăm sóc', 'Phòng Hồng Nhung', 'Team Hoàng Ngân', 'Nhân viên CSKH'],
+  ['hongloan', 'Hồng Loan', 'lp', 'VP Hà Nội', 'Sale', 'Phòng Hồng Loan', 'Team Tiểu Đêm', 'Trưởng phòng'],
+  ['ngan_sale', 'Ngân Kim Chi', 'nv', 'VP Hà Nội', 'Sale', 'Phòng Hồng Loan', 'Team Tiểu Đêm', 'Nhân viên Sale'],
+  ['ngan_dk', 'Đỗ Kim Ngân', 'nv', 'VP Hà Nội', 'Sale', 'Phòng Hoàng Thái', 'Team Tiểu Đường', 'Nhân viên Sale'],
+  ['son_lc', 'Lò Văn Sơn', 'lt', 'VP Lào Cai', 'Sale', 'Phòng Lào Cai', 'Team LC1', 'Leader team'],
+  ['mai_lc', 'Giàng Thị Mai', 'nv', 'VP Lào Cai', 'Sale', 'Phòng Lào Cai', 'Team LC1', 'Nhân viên Sale'],
+  ['huy_mkt', 'Đặng Quốc Huy', 'nv', 'VP Lào Cai', 'Marketing', 'Phòng MKT LC', 'Team Ads', 'Nhân viên MKT'],
+].map(([id, name, role, vp, nhanh, phong, team, title]) => ({ id, name, role, vp, nhanh, phong, team, title }));
+
+// Quyền riêng mẫu — đúng tình huống trong ảnh: Ngân kế toán được Sửa Bảng công toàn công ty
+const SEED_OVR = {
+  ngan_kt: { bangcong: [2, 'cty'], luong: [2, 'cty'], vi_ncc: [1, 'cty'], nap_tien: [1, 'cty'], thuchi: [2, 'cty'], congno: [2, 'cty'] },
+  ngan_lt: { bangcong: [2, 'team'], hieusuat: [1, 'team'] },
+  tram_hr: { hoso: [2, 'cty'], bangcong: [2, 'cty'], lichsu: [1, 'cty'], cocau: [2, 'cty'] },
+  ngan_sale: { tt_kichban: [2, 'minh'] },
+  huy_mkt: { kpi_mkt: [2, 'minh'], vi_ncc: [1, 'minh'], nap_tien: [2, 'minh'] },
+};
+
+const DAYS = ['T2 1/12', 'T3 2/12', 'T4 3/12', 'T5 4/12', 'T6 5/12', 'T7 6/12', 'CN 7/12'];
+const CELL_CYCLE = ['1', '0.5', 'P', '0'];
+
+/* =====================================================================
+   4. STATE
+   ===================================================================== */
+const KEY = 'g7-phanquyen-demo-v1';
+let S;
+function seed() {
+  const bc = {}, data = {};
+  SEED_EMP.forEach((e, i) => {
+    bc[e.id] = DAYS.map((_, d) => d === 6 ? '0' : ((i + d) % 9 === 0 ? 'P' : (i + d) % 7 === 0 ? '0.5' : '1'));
+  });
+  Object.values(ITEMS).forEach(it => {
+    data[it.id] = {};
+    SEED_EMP.forEach((e, i) => { data[it.id][e.id] = sampleVal(it, i); });
+  });
+  return { emps: SEED_EMP, ovr: JSON.parse(JSON.stringify(SEED_OVR)), bc, data, log: [], mode: 'config', sel: 'ngan_kt', as: 'ngan_kt', asTab: 'bangcong', bug: 'none', open: {} };
+}
+function sampleVal(it, i) {
+  const n = (i * 37 + it.id.length * 13) % 97;
+  switch (it.id) {
+    case 'cp_qc': return (n * 41000).toLocaleString('vi-VN') + ' đ';
+    case 'luong': return ((8 + n % 12) * 1000000).toLocaleString('vi-VN') + ' đ';
+    case 'vi_ncc': return (n * 230000).toLocaleString('vi-VN') + ' đ';
+    case 'doanhso': return (n * 520000).toLocaleString('vi-VN') + ' đ';
+    case 'hieusuat': case 'kpi_mkt': return (60 + n % 40) + '%';
+    case 'lichlv': return ['Ca sáng', 'Ca chiều', 'Ca tối', 'Hành chính'][n % 4];
+    default: return it.col + ' #' + (100 + n);
+  }
+}
+function load() { try { S = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch { S = seed(); } }
+function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
+load();
+const emp = id => S.emps.find(e => e.id === id);
+
+/* =====================================================================
+   5. BỘ MÁY KIỂM TRA QUYỀN — một hàm duy nhất cho mọi tab & mọi nút
+      resolve(user, item)            → { lv, sc, src, steps }
+      can(user, item, action, target)→ { ok, steps }
+   Mọi màn hình (menu, bảng, nút Sửa, ô bảng công, API lưu) đều gọi can().
+   ===================================================================== */
+const BUGS = {
+  none:   'Không — chạy đúng (bản sửa)',
+  scope:  'Lỗi 1: phạm vi Sửa lấy từ dòng mặc định (Mình)',
+  key:    'Lỗi 2: menu "Bảng công" đọc khóa khác "Chấm công"',
+  role:   'Lỗi 3: nút Sửa kiểm tra vai trò thay vì quyền',
+  parent: 'Lỗi 4: tab lớn có quyền riêng chặn tab con',
+  cache:  'Lỗi 5: quyền cache lúc đăng nhập, chưa nạp lại',
+};
+// Lỗi 5: ảnh chụp quyền lúc "đăng nhập" (trước khi GĐ cấp quyền riêng)
+const CACHED_AT_LOGIN = { ngan_kt: {}, ngan_lt: {}, tram_hr: {} };
+
+function sameScope(u, t, sc) {
+  if (!t) return true;
+  switch (sc) {
+    case 'minh': return u.id === t.id;
+    case 'team': return u.vp === t.vp && u.nhanh === t.nhanh && u.phong === t.phong && u.team === t.team;
+    case 'phong': return u.vp === t.vp && u.nhanh === t.nhanh && u.phong === t.phong;
+    case 'nhanh': return u.vp === t.vp && u.nhanh === t.nhanh;
+    case 'vp': return u.vp === t.vp;
+    case 'cty': return true;
+  }
+  return false;
+}
+
+function resolve(u, itemId) {
+  const it = ITEMS[itemId], steps = [], bug = S.bug;
+  if (u.role === 'gd') { steps.push(['ok', 'Giám đốc → luôn Sửa · Toàn cty']); return { lv: 2, sc: 'cty', src: 'Giám đốc', steps }; }
+  if (it.gdOnly) { steps.push(['no', `"${it.name}" chỉ dành cho Giám đốc → Ẩn`]); return { lv: 0, sc: 'minh', src: 'Chỉ GĐ', steps }; }
+
+  // Lỗi 2: menu Bảng công đọc khóa "chamcong" — khóa này không có trong quyền riêng (đã lưu ở "bangcong")
+  let key = itemId;
+  if (bug === 'key' && itemId === 'bangcong') { key = 'chamcong'; steps.push(['no', 'Đọc quyền theo khóa "chamcong" nhưng quyền riêng được lưu ở "bangcong" → không thấy quyền riêng']); }
+
+  const ovrSrc = bug === 'cache' && CACHED_AT_LOGIN[u.id] ? CACHED_AT_LOGIN[u.id] : (S.ovr[u.id] || {});
+  if (bug === 'cache' && CACHED_AT_LOGIN[u.id]) steps.push(['no', 'Dùng quyền đã lưu trong phiên đăng nhập cũ (chưa có quyền riêng mới cấp)']);
+  const ovr = ovrSrc[key];
+  const def = (ROLE_DEFAULT[u.role] || {})[itemId] || [0, 'minh'];
+  let lv, sc, src;
+  if (ovr) {
+    [lv, sc] = ovr; src = 'Quyền riêng';
+    steps.push(['ok', `Có quyền riêng: ${LV[lv]} · ${SC_NAME[sc]} (ưu tiên hơn vai trò)`]);
+    if (bug === 'scope') { sc = def[1]; steps.push(['no', `Phạm vi lại lấy từ dòng mặc định của vai trò → ${SC_NAME[sc]}`]); }
+  } else {
+    [lv, sc] = def; src = 'Theo vai trò';
+    steps.push(['i', `Không có quyền riêng → theo vai trò ${ROLES[u.role].name}: ${LV[lv]}${lv ? ' · ' + SC_NAME[sc] : ''}`]);
+  }
+  if (it.minLv && lv < it.minLv) { lv = it.minLv; steps.push(['i', `Tab luôn hiện → nâng tối thiểu lên ${LV[lv]}`]); }
+  if (bug === 'parent') {
+    const g = GROUPS.find(g => g.id === it.group);
+    // quyền "tab lớn" mặc định = mức thấp nhất của vai trò trong nhóm (thường là Ẩn/Xem) → chặn trần tab con
+    const roleD = ROLE_DEFAULT[u.role] || {};
+    const cap = Math.min(...g.items.map(x => (roleD[x.id] || [0])[0]));
+    if (lv > cap) { steps.push(['no', `Tab lớn "${g.name}" có quyền ${LV[cap]} → chặn trần tab con xuống ${LV[cap]}`]); lv = cap; }
+  }
+  return { lv, sc, src, steps };
+}
+
+function can(u, itemId, action, target) {
+  const it = ITEMS[itemId];
+  const r = resolve(u, itemId);
+  const steps = r.steps.slice();
+  const need = action === 'edit' ? 2 : 1;
+  if (S.bug === 'role' && action === 'edit' && u.role !== 'gd') {
+    const ok = u.role === 'lp' || u.role === 'lt';
+    steps.push([ok ? 'ok' : 'no', `Nút Sửa chỉ hiện cho Leader/GĐ (kiểm tra vai trò, bỏ qua quyền) → ${ok ? 'cho qua' : 'chặn'}`]);
+    if (!ok) return { ok: false, steps, r };
+  }
+  if (r.lv < need) { steps.push(['no', `Cần ${LV[need]}, đang có ${LV[r.lv]} → từ chối`]); return { ok: false, steps, r }; }
+  steps.push(['ok', `Mức ${LV[r.lv]} đủ cho thao tác ${action === 'edit' ? 'Sửa' : 'Xem'}`]);
+  if (target && !it.noScope) {
+    if (target.role === 'gd' && u.role !== 'gd' && action === 'edit' && it.protectGD) {
+      steps.push(['no', 'Dữ liệu của Giám đốc → chỉ Giám đốc được sửa']); return { ok: false, steps, r };
+    }
+    if (!sameScope(u, target, r.sc)) {
+      steps.push(['no', `${target.name} nằm ngoài phạm vi ${SC_NAME[r.sc]} của ${u.name}`]); return { ok: false, steps, r };
+    }
+    steps.push(['ok', `${target.name} nằm trong phạm vi ${SC_NAME[r.sc]}`]);
+  }
+  return { ok: true, steps, r };
+}
+const tabVisible = (u, itemId) => resolve(u, itemId).lv >= 1;
+
+/* =====================================================================
+   6. GIAO DIỆN
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const initials = n => n.split(' ').slice(-2).map(w => w[0]).join('').toUpperCase();
+const COLORS = ['#e0621d', '#2a78d6', '#13803a', '#7b4bd1', '#c23b6d', '#0f8a8a', '#a86b00'];
+const avatar = e => `<div class="av" style="background:${COLORS[e.name.length % COLORS.length]}">${initials(e.name)}</div>`;
+const rolePill = e => `<span class="pill ${ROLES[e.role].cls}">${ROLES[e.role].name}</span>`;
+const orgPath = e => `${e.vp} › ${e.nhanh} › ${e.phong} › ${e.team}`;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2600); }
+const stepsHtml = steps => `<ol class="steps">${steps.map(([k, t]) => `<li class="${k}">${esc(t)}</li>`).join('')}</ol>`;
+function addLog(msg) { S.log.unshift(new Date().toLocaleTimeString('vi-VN') + ' — ' + msg); S.log = S.log.slice(0, 60); }
+
+const MODES = [['config', '① Cấu hình phân quyền'], ['as', '② Xem như nhân viên'], ['check', '③ Kiểm tra quyền'], ['test', '④ Test tự động'], ['bugs', '⑤ Nguyên nhân lỗi']];
+function renderModes() {
+  $('#modes').innerHTML = MODES.map(([k, n]) => `<button class="mode ${S.mode === k ? 'on' : ''}" data-mode="${k}">${n}</button>`).join('');
+  $('#bug').innerHTML = Object.entries(BUGS).map(([k, n]) => `<option value="${k}" ${S.bug === k ? 'selected' : ''}>${n}</option>`).join('');
+  $('#bugsel').classList.toggle('active', S.bug !== 'none');
+}
+function render() {
+  renderModes();
+  ({ config: renderConfig, as: renderAs, check: renderCheck, test: renderTest, bugs: renderBugs })[S.mode]();
+  save();
+}
+
+/* ---------- ① CẤU HÌNH ---------- */
+function empListHtml(selId, attr) {
+  return `<div class="card emp-list"><input class="search" placeholder="Tìm nhân sự… (vd: ngân)" id="q" value="${esc(S.q || '')}">
+    ${S.emps.filter(e => !S.q || e.name.toLowerCase().includes(S.q.toLowerCase()) || e.phong.toLowerCase().includes(S.q.toLowerCase())).map(e => {
+      const n = Object.keys(S.ovr[e.id] || {}).length;
+      return `<div class="emp ${e.id === selId ? 'on' : ''}" data-${attr}="${e.id}">${avatar(e)}<div><b>${esc(e.name)}</b>
+        <span>${esc(e.title)} · ${esc(e.phong)}</span><br>${rolePill(e)} ${n ? `<span class="pill priv">${n} quyền riêng</span>` : ''}</div></div>`;
+    }).join('')}</div>`;
+}
+function segLv(cur, itemId, disabled) {
+  return `<div class="seg">${LV.map((n, i) => `<button class="${cur === i ? 'on l' + i : ''}" data-setlv="${itemId}" data-v="${i}" ${disabled ? 'disabled' : ''}>${LV_ICON[i]} ${n}</button>`).join('')}</div>`;
+}
+function segSc(cur, itemId, disabled) {
+  return `<div class="seg">${SC.map(s => `<button class="${cur === s ? 'on sc' : ''}" data-setsc="${itemId}" data-v="${s}" ${disabled ? 'disabled' : ''}>${SC_NAME[s]}</button>`).join('')}</div>`;
+}
+function renderConfig() {
+  const u = emp(S.sel);
+  const ovr = S.ovr[u.id] || {};
+  const isGd = u.role === 'gd';
+  $('#main').innerHTML = `<div class="grid2">${empListHtml(u.id, 'sel')}
+  <div>
+    <div class="card"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${avatar(u)}
+      <div style="flex:1"><h2>${esc(u.name)} ${rolePill(u)}</h2><div class="sub">${esc(u.title)} · ${esc(orgPath(u))}</div></div>
+      <button class="btn" data-goas="${u.id}">👁 Xem như ${esc(u.name.split(' ').pop())}</button>
+      ${!isGd ? `<button class="btn" data-clear="${u.id}">Xóa hết quyền riêng</button>` : ''}</div>
+      <div class="note info" style="margin-top:10px">Thứ tự áp dụng: <b>Giám đốc</b> → <b>Chỉ GĐ</b> → <b>Quyền riêng</b> (cả mức & phạm vi) → <b>Mặc định theo vai trò</b>.
+      Tab lớn KHÔNG có quyền riêng: tab lớn hiện khi có ít nhất 1 tab con được Xem. Nút ở tab lớn chỉ để đặt nhanh cho tất cả tab con.</div>
+      ${isGd ? '<div class="note warn">Giám đốc luôn có toàn quyền — không chỉnh được.</div>' : ''}
+    </div>
+    ${GROUPS.map(g => {
+      const vis = g.items.filter(it => tabVisible(u, it.id)).length;
+      const edit = g.items.filter(it => resolve(u, it.id).lv === 2).length;
+      const open = S.open[g.id] !== false;
+      return `<div class="grp"><div class="grp-h" data-toggle="${g.id}"><span>${open ? '▾' : '▸'}</span><h3>${g.icon} ${esc(g.name)} <span class="sub">(${g.items.length} tab con)</span></h3>
+        <span class="eff">${vis ? `<span class="tag l1">hiện · ${vis}/${g.items.length} tab</span>` : '<span class="tag l0">tab lớn ẩn</span>'} ${edit ? `<span class="tag l2">sửa ${edit}</span>` : ''}</span>
+        ${isGd ? '' : `<span class="ctrl" onclick="event.stopPropagation()">Đặt cả nhóm: ${LV.map((n, i) => `<button class="btn sm" data-grp="${g.id}" data-v="${i}">${LV_ICON[i]} ${n}</button>`).join('')}
+          <select data-grpsc="${g.id}" class="btn sm">${SC.map(s => `<option value="${s}">${SC_NAME[s]}</option>`).join('')}</select>
+          <button class="x" title="Bỏ quyền riêng cả nhóm" data-grpclear="${g.id}">✕</button></span>`}
+      </div>
+      ${open ? g.items.map(it => {
+        const r = resolve(u, it.id);
+        const d = (ROLE_DEFAULT[u.role] || {})[it.id] || [0, 'minh'];
+        const o = ovr[it.id];
+        const locked = isGd || it.gdOnly;
+        const curLv = o ? o[0] : null, curSc = o ? o[1] : null;
+        return `<div class="item"><div class="nm"><b>${esc(it.name)}</b> ${it.priv ? '<span class="pill priv">riêng</span>' : ''}<span class="sub">${esc(it.desc)}</span></div>
+          <div><span class="tag l${r.lv}">${LV_ICON[r.lv]} ${LV[r.lv]}${r.lv && !it.noScope ? ' · ' + SC_NAME[r.sc] : ''}</span><br>
+            <span class="src">${esc(r.src)}${!o && !isGd && !it.gdOnly ? '' : ''} · vai trò: ${LV[d[0]]}${d[0] && !it.noScope ? ' ' + SC_NAME[d[1]] : ''}</span></div>
+          <div class="ctrl">${locked ? `<span class="lock">🔒 ${isGd ? 'Giám đốc — toàn quyền' : 'Chỉ Giám đốc — luôn Ẩn'}</span>` :
+            `${segLv(curLv, it.id)} ${it.noScope ? '<span class="src">dữ liệu chung</span>' : segSc(curSc, it.id, !o || o[0] === 0)}
+             ${o ? `<button class="x" data-unset="${it.id}" title="Bỏ quyền riêng → về mặc định vai trò">✕</button>` : '<span class="src">(theo vai trò)</span>'}`}</div></div>`;
+      }).join('') : ''}</div>`;
+    }).join('')}
+  </div></div>`;
+}
+
+/* ---------- ② XEM NHƯ ---------- */
+function renderAs() {
+  const u = emp(S.as);
+  let tab = S.asTab;
+  if (!ITEMS[tab] || !tabVisible(u, tab)) tab = Object.keys(ITEMS).find(id => tabVisible(u, id));
+  S.asTab = tab;
+  const nav = GROUPS.map(g => {
+    const its = g.items.filter(it => tabVisible(u, it.id));
+    if (!its.length) return `<div class="g hidden-g">${g.icon} ${esc(g.name)} · ẩn</div>`;
+    return `<div class="g">${g.icon} ${esc(g.name)}</div>` + its.map(it => {
+      const r = resolve(u, it.id);
+      return `<div class="t ${it.id === tab ? 'on' : ''}" data-astab="${it.id}"><span>${esc(it.name)}</span><span class="tag l${r.lv}">${LV[r.lv]}</span></div>`;
+    }).join('');
+  }).join('');
+  $('#main').innerHTML = `<div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <b>Đang xem như:</b>
+      <select id="asSel" class="btn">${S.emps.map(e => `<option value="${e.id}" ${e.id === u.id ? 'selected' : ''}>${esc(e.name)} — ${esc(e.title)}</option>`).join('')}</select>
+      <span class="sub">${esc(orgPath(u))}</span>${rolePill(u)}
+      <button class="btn sm" data-gocfg="${u.id}">⚙ Sửa quyền người này</button></div>
+    <div class="app"><div class="card nav">${nav}</div><div>${tab ? renderTab(u, tab) : '<div class="card">Không có tab nào.</div>'}
+      <div class="card"><h3>📝 Nhật ký thao tác (bên server ghi nhận)</h3><div class="log">${S.log.map(l => `<div>${esc(l)}</div>`).join('') || '<span class="sub">Chưa có thao tác.</span>'}</div></div></div></div>`;
+}
+function renderTab(u, itemId) {
+  const it = ITEMS[itemId], r = resolve(u, itemId);
+  const head = `<div class="card"><h2>${esc(GROUPS.find(g => g.id === it.group).name)} › ${esc(it.name)}</h2>
+    <div class="sub">${esc(it.desc)}</div>
+    <div class="note ${r.lv === 2 ? 'ok' : 'info'}">Quyền của ${esc(u.name)}: <b>${LV[r.lv]}${it.noScope ? '' : ' · phạm vi ' + SC_NAME[r.sc]}</b> (${esc(r.src)})</div>`;
+  if (it.noScope) {
+    const c = can(u, itemId, 'edit');
+    return head + `<p>Nội dung chung toàn công ty.</p><button class="btn ${c.ok ? 'pri' : ''}" data-editglobal="${itemId}" ${c.ok ? '' : 'disabled'}>✎ Sửa</button>
+      ${c.ok ? '' : '<span class="sub"> — chỉ xem</span>'}</div>`;
+  }
+  const rows = S.emps.filter(t => can(u, itemId, 'view', t).ok);
+  const hidden = S.emps.length - rows.length;
+  if (itemId === 'bangcong') {
+    return head + `<div class="legend">Bấm ô để đổi: <span class="tag l2">1</span> đủ công <span class="tag l1">0.5</span> nửa công <span class="tag" style="background:var(--blue-soft);color:var(--blue)">P</span> phép <span class="tag l0">0</span> nghỉ · ô viền đứt = không có quyền sửa</div>
+      <div style="overflow:auto"><table><thead><tr><th>Nhân viên</th>${DAYS.map(d => `<th class="c">${d}</th>`).join('')}<th class="c">Tổng</th><th></th></tr></thead><tbody>
+      ${rows.map(t => {
+        const c = can(u, 'bangcong', 'edit', t);
+        const tot = S.bc[t.id].reduce((a, v) => a + (v === 'P' ? 1 : +v), 0);
+        return `<tr><td><b>${esc(t.name)}</b><br><span class="sub">${esc(t.phong)} · ${esc(t.team)}</span></td>
+          ${S.bc[t.id].map((v, d) => `<td class="c"><button class="cell v${v.replace('.', '')}" data-cell="${t.id}" data-d="${d}" ${c.ok ? '' : 'disabled'} title="${c.ok ? 'Bấm để đổi' : esc(c.steps[c.steps.length - 1][1])}">${v}</button></td>`).join('')}
+          <td class="c"><b>${tot}</b></td><td>${c.ok ? '<span class="tag l2">sửa được</span>' : `<span class="tag l0" title="${esc(c.steps.map(s => s[1]).join(' → '))}">khóa</span> <button class="btn sm" data-why="${t.id}">vì sao?</button>`}</td></tr>`;
+      }).join('')}</tbody></table></div>
+      ${hidden ? `<p class="sub">${hidden} nhân sự ngoài phạm vi ${SC_NAME[r.sc]} không hiển thị.</p>` : ''}<div id="why"></div></div>`;
+  }
+  return head + `<table><thead><tr><th>Nhân viên</th><th>Phòng · Team</th><th>${esc(it.col)}</th><th></th></tr></thead><tbody>
+    ${rows.map(t => {
+      const c = can(u, itemId, 'edit', t);
+      return `<tr><td><b>${esc(t.name)}</b></td><td class="sub">${esc(t.phong)} · ${esc(t.team)}</td><td>${esc(S.data[itemId][t.id])}</td>
+        <td>${c.ok ? `<button class="btn sm pri" data-edit="${itemId}" data-t="${t.id}">✎ Sửa</button>` : `<span class="lock" title="${esc(c.steps.map(s => s[1]).join(' → '))}">🔒 chỉ xem</span> <button class="btn sm" data-why="${t.id}">vì sao?</button>`}</td></tr>`;
+    }).join('')}</tbody></table>${hidden ? `<p class="sub">${hidden} nhân sự ngoài phạm vi ${SC_NAME[r.sc]} không hiển thị.</p>` : ''}<div id="why"></div></div>`;
+}
+
+/* Mô phỏng API phía server: kiểm tra lại quyền trước khi lưu (không tin giao diện) */
+function serverSave(u, itemId, t, apply) {
+  const c = can(u, itemId, 'edit', t);
+  if (!c.ok) { toast('Server từ chối: ' + c.steps[c.steps.length - 1][1]); addLog(`❌ ${u.name} sửa ${ITEMS[itemId].name}${t ? ' của ' + t.name : ''} — bị từ chối`); return false; }
+  apply(); addLog(`✅ ${u.name} sửa ${ITEMS[itemId].name}${t ? ' của ' + t.name : ''}`); return true;
+}
+
+/* ---------- ③ KIỂM TRA ---------- */
+function renderCheck() {
+  const c = S.chk || (S.chk = { u: 'ngan_kt', item: 'bangcong', action: 'edit', t: 'thu_cs' });
+  const u = emp(c.u), t = c.t ? emp(c.t) : null;
+  const res = can(u, c.item, c.action, ITEMS[c.item].noScope ? null : t);
+  $('#main').innerHTML = `<div class="card"><h2>③ Kiểm tra một quyền cụ thể</h2><p class="sub">Chọn người, tab con, thao tác và người bị tác động — xem từng bước hệ thống quyết định.</p>
+    <div class="form">
+      <div><label>Ai thao tác</label><select data-chk="u">${S.emps.map(e => `<option value="${e.id}" ${e.id === c.u ? 'selected' : ''}>${esc(e.name)}</option>`).join('')}</select></div>
+      <div><label>Tab con</label><select data-chk="item">${GROUPS.map(g => `<optgroup label="${g.icon} ${esc(g.name)}">${g.items.map(it => `<option value="${it.id}" ${it.id === c.item ? 'selected' : ''}>${esc(it.name)}</option>`).join('')}</optgroup>`).join('')}</select></div>
+      <div><label>Thao tác</label><select data-chk="action"><option value="view" ${c.action === 'view' ? 'selected' : ''}>Xem</option><option value="edit" ${c.action === 'edit' ? 'selected' : ''}>Sửa</option></select></div>
+      <div><label>Dữ liệu của ai</label><select data-chk="t">${S.emps.map(e => `<option value="${e.id}" ${e.id === c.t ? 'selected' : ''}>${esc(e.name)} — ${esc(e.phong)}</option>`).join('')}</select></div>
+    </div>
+    <div class="note ${res.ok ? 'ok' : 'no'}" style="font-size:15px"><b>${res.ok ? '✔ ĐƯỢC PHÉP' : '✘ KHÔNG ĐƯỢC'}</b> — ${esc(u.name)} ${c.action === 'edit' ? 'sửa' : 'xem'} “${esc(ITEMS[c.item].name)}”${ITEMS[c.item].noScope ? '' : ' của ' + esc(t.name)}</div>
+    ${stepsHtml(res.steps)}</div>
+    <div class="card"><h3>Ma trận nhanh: ${esc(u.name)} × tất cả tab con</h3><div style="overflow:auto"><table><thead><tr><th>Tab lớn</th><th>Tab con</th><th>Mức</th><th>Phạm vi</th><th>Nguồn</th><th class="c">Sửa được của ${esc(t.name)}?</th></tr></thead><tbody>
+    ${GROUPS.map(g => g.items.map((it, i) => { const r = resolve(u, it.id); const e = can(u, it.id, 'edit', it.noScope ? null : t);
+      return `<tr>${i === 0 ? `<td rowspan="${g.items.length}"><b>${g.icon} ${esc(g.name)}</b></td>` : ''}<td>${esc(it.name)}</td><td><span class="tag l${r.lv}">${LV[r.lv]}</span></td><td>${r.lv && !it.noScope ? SC_NAME[r.sc] : '—'}</td><td class="sub">${esc(r.src)}</td><td class="c">${e.ok ? '✔' : '—'}</td></tr>`; }).join('')).join('')}
+    </tbody></table></div></div>`;
+}
+
+/* ---------- ④ TEST ---------- */
+const TESTS = [
+  ['Lê Thị Ngân (Kế toán, quyền riêng Sửa · Toàn cty) sửa Bảng công của Phạm Thu (phòng khác)', 'ngan_kt', 'bangcong', 'edit', 'thu_cs', true],
+  ['Lê Thị Ngân sửa Bảng công của chính mình', 'ngan_kt', 'bangcong', 'edit', 'ngan_kt', true],
+  ['Lê Thị Ngân sửa Bảng công của Giám đốc', 'ngan_kt', 'bangcong', 'edit', 'gd', false],
+  ['Lê Thị Ngân sửa Lương nhân viên Lào Cai', 'ngan_kt', 'luong', 'edit', 'mai_lc', true],
+  ['Lê Thị Ngân chỉ Xem Ví NCC → không sửa được', 'ngan_kt', 'vi_ncc', 'edit', 'huy_mkt', false],
+  ['Hoàng Thị Ngân (Leader team, Sửa · Team) sửa công Phạm Thu cùng team', 'ngan_lt', 'bangcong', 'edit', 'thu_cs', true],
+  ['Hoàng Thị Ngân sửa công Nguyễn Thị Thủy Ngân (khác phòng)', 'ngan_lt', 'bangcong', 'edit', 'ngan_cs', false],
+  ['Nguyễn Thị Thủy Ngân (NV, không quyền riêng) sửa Bảng công của mình', 'ngan_cs', 'bangcong', 'edit', 'ngan_cs', false],
+  ['Nguyễn Thị Thủy Ngân xem Bảng công của mình', 'ngan_cs', 'bangcong', 'view', 'ngan_cs', true],
+  ['Nguyễn Thị Thủy Ngân xem Bảng công người khác', 'ngan_cs', 'bangcong', 'view', 'vuha', false],
+  ['Vũ Hà (Leader phòng) chỉ Xem Bảng công phòng → không sửa', 'vuha', 'bangcong', 'edit', 'ngan_cs', false],
+  ['Vũ Hà điền Lịch làm việc cho NV trong phòng', 'vuha', 'lichlv', 'edit', 'ngan_cs', true],
+  ['Ngô Thị Ngọc Trâm (HR, Sửa Hồ sơ · Toàn cty) sửa hồ sơ NV Lào Cai', 'tram_hr', 'hoso', 'edit', 'mai_lc', true],
+  ['Ngô Thị Ngọc Trâm sửa hồ sơ Giám đốc', 'tram_hr', 'hoso', 'edit', 'gd', false],
+  ['Đỗ Kim Ngân mở Kết nối API (chỉ GĐ)', 'ngan_dk', 'api', 'view', null, false],
+  ['Đỗ Kim Ngân luôn xem được Nội quy', 'ngan_dk', 'qd_noiquy', 'view', null, true],
+  ['Đặng Quốc Huy (Nạp tiền Sửa · Mình) tạo lệnh nạp của mình', 'huy_mkt', 'nap_tien', 'edit', 'huy_mkt', true],
+  ['Ngân Kim Chi sửa kịch bản của đồng nghiệp (chỉ Sửa · Mình)', 'ngan_sale', 'tt_kichban', 'edit', 'hongloan', false],
+  ['Giám đốc sửa bất kỳ Bảng công nào', 'gd', 'bangcong', 'edit', 'mai_lc', true],
+];
+function renderTest() {
+  // test luôn chạy trên quyền mẫu để kết quả ổn định
+  const saved = S.ovr; S.ovr = JSON.parse(JSON.stringify(SEED_OVR));
+  const res = TESTS.map(([name, u, item, a, t, exp]) => { const r = can(emp(u), item, a, t ? emp(t) : null); return { name, exp, got: r.ok, steps: r.steps }; });
+  S.ovr = saved;
+  const pass = res.filter(r => r.exp === r.got).length;
+  $('#main').innerHTML = `<div class="card"><h2>④ Test tự động — ${pass}/${res.length} đạt</h2>
+    <p class="sub">Chạy trên bộ quyền mẫu. Đổi “Mô phỏng lỗi cũ” ở góc trên để thấy test nào hỏng với từng lỗi.</p>
+    <div class="note ${pass === res.length ? 'ok' : 'no'}">${pass === res.length ? 'Tất cả đạt — bộ máy phân quyền chạy đúng.' : `${res.length - pass} test hỏng do đang bật: ${esc(BUGS[S.bug])}`}</div>
+    <div class="test" style="font-weight:600;color:var(--muted)"><span>#</span><span>Tình huống</span><span>Mong đợi</span><span>Thực tế</span></div>
+    ${res.map((r, i) => `<div class="test" title="${esc(r.steps.map(s => s[1]).join(' → '))}"><span>${i + 1}</span><span>${esc(r.name)}</span><span>${r.exp ? 'Được' : 'Không'}</span>
+      <span class="res ${r.exp === r.got ? 'p' : 'f'}">${r.got ? 'Được' : 'Không'} ${r.exp === r.got ? '✔' : '✘ SAI'}</span></div>`).join('')}</div>`;
+}
+
+/* ---------- ⑤ NGUYÊN NHÂN ---------- */
+function renderBugs() {
+  $('#main').innerHTML = `<div class="card"><h2>⑤ Vì sao “phân quyền Sửa nhưng không sửa được”?</h2>
+  <p>Trong ảnh, Ngân được cấp <b>Chấm công → Sửa · Toàn cty</b> nhưng vẫn không sửa được. Có 5 nguyên nhân hay gặp — chọn từng lỗi ở ô <b>“Mô phỏng lỗi cũ”</b> trên cùng, rồi mở ② Xem như Lê Thị Ngân → Bảng công để thấy triệu chứng giống hệt:</p>
+  <ul class="bugs">
+    <li><b>Lỗi 1 — Phạm vi lấy nhầm dòng.</b> Mỗi tab có 2 dòng: dòng mặc định (vd. <i>Xem · Mình</i>) và dòng quyền riêng (<i>Sửa · Toàn cty</i>). Nếu code lấy <i>mức</i> từ dòng riêng nhưng <i>phạm vi</i> từ dòng mặc định → chỉ sửa được công của chính mình, các người khác bị khóa. <br>✅ Sửa: quyền riêng phải thay <b>cả cặp</b> mức + phạm vi.</li>
+    <li><b>Lỗi 2 — Tên khóa lệch.</b> Menu tên <i>“Bảng công”</i>, ô phân quyền tên <i>“Chấm công”</i>. Nếu lưu ở khóa <code>chamcong</code> mà trang bảng công đọc <code>bangcong</code> (hoặc ngược lại) → luôn rơi về mặc định Xem. <br>✅ Sửa: một danh mục quyền duy nhất (như <code>GROUPS</code> trong demo), menu và trang đều dùng chung id.</li>
+    <li><b>Lỗi 3 — Nút Sửa kiểm tra vai trò.</b> Code kiểu <code>if (role === 'leader' || role === 'gd')</code> → nhân viên kế toán dù có quyền vẫn không thấy nút. <br>✅ Sửa: mọi nút đều gọi <code>can(user, 'bangcong', 'edit', nguoiBiSua)</code>.</li>
+    <li><b>Lỗi 4 — Tab lớn chặn tab con.</b> Tab lớn “Công & Lương” có quyền riêng (Xem) đè trần tab con. <br>✅ Sửa: tab lớn không có quyền riêng; hiện khi có ≥1 tab con được xem. Nút ở tab lớn chỉ đặt nhanh hàng loạt.</li>
+    <li><b>Lỗi 5 — Quyền cache.</b> Quyền được nạp lúc đăng nhập (token/localStorage), GĐ cấp quyền mới nhưng nhân viên phải đăng xuất mới có. <br>✅ Sửa: đọc quyền mới mỗi lần tải trang / khi lưu, server luôn kiểm tra lại từ DB.</li>
+  </ul>
+  <div class="note warn"><b>Luôn kiểm tra 2 nơi:</b> giao diện (ẩn/hiện nút) và API lưu phía server. Nếu giao diện cho bấm nhưng bấm xong không lưu → lỗi nằm ở server (thường là Lỗi 2 hoặc 3 ở phía API). Demo mô phỏng cả bước “Server từ chối”.</div>
+  <h3 style="margin-top:14px">Hàm kiểm tra quyền đúng (cốt lõi)</h3>
+<pre style="background:var(--card2);padding:12px;border-radius:8px;overflow:auto;font-size:12px">function can(user, itemId, action, target) {
+  if (user.role === 'gd') return true;                       // GĐ toàn quyền
+  if (ITEMS[itemId].gdOnly) return false;                    // Kết nối API, Phân quyền
+  const [lv, sc] = overrides[user.id]?.[itemId]               // quyền riêng: CẢ mức + phạm vi
+                ?? ROLE_DEFAULT[user.role][itemId] ?? [0, 'minh'];
+  if (lv < (action === 'edit' ? 2 : 1)) return false;
+  if (!target || ITEMS[itemId].noScope) return true;
+  if (target.role === 'gd' && action === 'edit' && ITEMS[itemId].protectGD) return false;
+  return sameScope(user, target, sc);                         // Mình/Team/Phòng/Nhánh/VP/Toàn cty
+}</pre></div>`;
+}
+
+/* =====================================================================
+   7. SỰ KIỆN
+   ===================================================================== */
+function setOvr(uid, itemId, lv, sc) {
+  const u = emp(uid);
+  S.ovr[uid] = S.ovr[uid] || {};
+  const d = (ROLE_DEFAULT[u.role] || {})[itemId] || [0, 'minh'];
+  const cur = S.ovr[uid][itemId] || d;
+  S.ovr[uid][itemId] = [lv ?? cur[0], sc ?? (cur[1] || 'minh')];
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-mode],[data-sel],[data-setlv],[data-setsc],[data-unset],[data-toggle],[data-grp],[data-grpclear],[data-clear],[data-goas],[data-gocfg],[data-astab],[data-cell],[data-edit],[data-editglobal],[data-why]');
+  if (!b) return;
+  const d = b.dataset;
+  if (d.mode) S.mode = d.mode;
+  else if (d.sel) S.sel = d.sel;
+  else if (d.setlv) { setOvr(S.sel, d.setlv, +d.v, null); toast(`Đã lưu: ${ITEMS[d.setlv].name} → ${LV[+d.v]} — có hiệu lực ngay`); }
+  else if (d.setsc) { setOvr(S.sel, d.setsc, null, d.v); toast(`Phạm vi ${ITEMS[d.setsc].name} → ${SC_NAME[d.v]}`); }
+  else if (d.unset) { delete S.ovr[S.sel][d.unset]; toast('Đã bỏ quyền riêng → theo vai trò'); }
+  else if (d.toggle) S.open[d.toggle] = S.open[d.toggle] === false;
+  else if (d.grp) {
+    const g = GROUPS.find(x => x.id === d.grp), sc = document.querySelector(`[data-grpsc="${d.grp}"]`).value;
+    g.items.filter(it => !it.gdOnly).forEach(it => setOvr(S.sel, it.id, +d.v, sc));
+    toast(`Đặt cả nhóm ${g.name}: ${LV[+d.v]} · ${SC_NAME[sc]}`);
+  }
+  else if (d.grpclear) { GROUPS.find(x => x.id === d.grpclear).items.forEach(it => S.ovr[S.sel] && delete S.ovr[S.sel][it.id]); }
+  else if (d.clear) { if (confirm('Xóa toàn bộ quyền riêng của người này?')) S.ovr[d.clear] = {}; }
+  else if (d.goas) { S.as = d.goas; S.mode = 'as'; }
+  else if (d.gocfg) { S.sel = d.gocfg; S.mode = 'config'; }
+  else if (d.astab) S.asTab = d.astab;
+  else if (d.cell) {
+    const u = emp(S.as), t = emp(d.cell), i = +d.d;
+    serverSave(u, 'bangcong', t, () => { const a = S.bc[t.id]; a[i] = CELL_CYCLE[(CELL_CYCLE.indexOf(a[i]) + 1) % CELL_CYCLE.length]; });
+  }
+  else if (d.edit) {
+    const u = emp(S.as), t = emp(d.t);
+    const v = prompt(`${ITEMS[d.edit].name} của ${t.name}:`, S.data[d.edit][t.id]);
+    if (v != null) serverSave(u, d.edit, t, () => { S.data[d.edit][t.id] = v; });
+  }
+  else if (d.editglobal) { serverSave(emp(S.as), d.editglobal, null, () => toast('Đã lưu')); }
+  else if (d.why) {
+    const u = emp(S.as), t = emp(d.why), c = can(u, S.asTab, 'edit', t);
+    $('#why').innerHTML = `<div class="note no"><b>Vì sao ${esc(u.name)} không sửa được dữ liệu của ${esc(t.name)}?</b>${stepsHtml(c.steps)}</div>`;
+    return;
+  }
+  render();
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.id === 'bug') { S.bug = el.value; toast(S.bug === 'none' ? 'Đã tắt mô phỏng lỗi' : 'Đang mô phỏng: ' + BUGS[S.bug]); render(); }
+  else if (el.id === 'asSel') { S.as = el.value; render(); }
+  else if (el.dataset.chk) { S.chk[el.dataset.chk] = el.value; render(); }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'q') { S.q = e.target.value; const pos = e.target.selectionStart; render(); const q = $('#q'); q.focus(); q.setSelectionRange(pos, pos); }
+});
+$('#reset').onclick = () => { if (confirm('Khôi phục dữ liệu & quyền mẫu?')) { S = seed(); render(); } };
+render();
+</script>
+</body>
+</html>

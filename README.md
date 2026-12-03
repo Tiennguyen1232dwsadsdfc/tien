@@ -12,6 +12,7 @@ Toàn bộ dữ liệu lưu trong `localStorage` của trình duyệt (bản dem
 - **Ứng tiền** — nhân viên gửi đề nghị, quản lý duyệt / từ chối (badge đếm số chờ duyệt), bảng đối soát đã ứng vs đã chi.
 - **Nhân sự (quản lý)** — thêm / xóa nhân sự, reset mật khẩu, quản lý tài khoản quảng cáo, đặt KPI ngân sách theo tháng.
 - **Kết nối API Sandbox (quản lý)** — đồng bộ **data về** (`Contact/GetContactByConditions`) và **đơn hàng logistic** (`ThuKhoTacNghiep/GetOrderLogisticByConditions`) từ API đối tác `api.sandbox.com.vn` theo tháng; đơn chốt (`donHangTrangThaiChotDon`), doanh thu thu khách (`donHangTienThuKhach`), tỷ lệ chốt; biểu đồ data về & đơn chốt theo ngày; đối chiếu với chi phí trong app: **chi phí/data**, **chi phí/đơn**, **% CP/DT** theo từng user marketing (ghép với nhân sự trong app); thống kê data theo nguồn, đơn theo trạng thái giao hàng. Nếu API đơn hàng lỗi vẫn suy ra đơn từ các trường `lgt*` của contact. Server có sẵn endpoint `/api/proxy` chuyển tiếp request (tránh CORS) — chỉ nhận đường dẫn `/partner/api/...`.
+- **Demo Phân quyền G7** (`/phan-quyen.html`) — cấu hình quyền theo tab lớn → tab con (Ẩn/Xem/Sửa × Mình/Team/Phòng/Nhánh/VP/Toàn cty), xem như từng nhân viên (sửa bảng công thật), kiểm tra từng bước vì sao được/không được, 19 test tự động, mô phỏng 5 lỗi khiến "có quyền Sửa mà không sửa được".
 - Lọc mọi trang theo **tháng**; giao diện sáng / tối tự theo hệ điều hành.
 
 ## Tài khoản demo
