@@ -6,7 +6,6 @@ Mở `00-xem-truoc-tat-ca.html` để xem toàn bộ nội dung. Phần **tô v�
 
 | Thông tin | Lấy từ đâu | Có trong file |
 |---|---|---|
-| Giá đã/chưa gồm VAT (và thuế suất nếu chưa gồm) | Chủ doanh nghiệp | 03 |
 | Thời gian giao hàng nội thành / tỉnh | Chủ doanh nghiệp | 06 |
 | Tài khoản ngân hàng (nếu nhận chuyển khoản) | Chủ doanh nghiệp | 04 |
 | Ngày làm việc trong tuần, số Zalo | Chủ doanh nghiệp | 01, 02, 07 |
