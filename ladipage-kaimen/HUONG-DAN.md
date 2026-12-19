@@ -1,13 +1,10 @@
 # Hướng dẫn đưa bộ chính sách lên LadiPage (www.kaimens99.com)
 
-Mở `00-xem-truoc-tat-ca.html` để xem toàn bộ nội dung. Phần **tô vàng `[CẦN ĐIỀN: ...]`** phải thay bằng thông tin thật (lấy từ Giấy CN đăng ký doanh nghiệp, nhãn sản phẩm, bản công bố) trước khi đăng.
+Mở `00-xem-truoc-tat-ca.html` để xem toàn bộ nội dung. Các thông tin đã được điền đủ theo Giấy CN ĐKDN, bản công bố sản phẩm 6253/2023/ĐKSP và thông tin chủ doanh nghiệp cung cấp.
 
-## Bước 1. Điền thông tin còn thiếu
+## Bước 1. Rà soát lần cuối
 
-| Thông tin | Lấy từ đâu | Có trong file |
-|---|---|---|
-| Tài khoản ngân hàng (nếu nhận chuyển khoản) | Chủ doanh nghiệp | 04 |
-| Ngày hiệu lực, thời gian áp dụng ưu đãi | Chủ doanh nghiệp | tất cả, 03 |
+- Các chính sách có hiệu lực "kể từ ngày đăng tải công khai trên website". Khi làm hồ sơ Thông báo, ghi ngày đăng thực tế vào Quyết định ban hành.
 
 Giá các gói trong file 03 được tính theo 780.000 đ/lọ, khách trả tiền cho số lọ mua, lọ tặng miễn phí (Mua 2 Tặng 1 = 1.560.000 đ; Mua 3 Tặng 2 = 2.340.000 đ; Mua 6 Tặng 5 = 4.680.000 đ). Sửa lại nếu công ty bán giá khác.
 
