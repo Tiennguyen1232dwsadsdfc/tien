@@ -7,7 +7,6 @@ Mở `00-xem-truoc-tat-ca.html` để xem toàn bộ nội dung. Phần **tô v�
 | Thông tin | Lấy từ đâu | Có trong file |
 |---|---|---|
 | Tài khoản ngân hàng (nếu nhận chuyển khoản) | Chủ doanh nghiệp | 04 |
-| Số Zalo | Chủ doanh nghiệp | 01, 02, 07 |
 | Ngày hiệu lực, thời gian áp dụng ưu đãi | Chủ doanh nghiệp | tất cả, 03 |
 
 Giá các gói trong file 03 được tính theo 780.000 đ/lọ, khách trả tiền cho số lọ mua, lọ tặng miễn phí (Mua 2 Tặng 1 = 1.560.000 đ; Mua 3 Tặng 2 = 2.340.000 đ; Mua 6 Tặng 5 = 4.680.000 đ). Sửa lại nếu công ty bán giá khác.
@@ -52,6 +51,7 @@ Xóa khối thông tin công ty cũ ở cuối trang, thay bằng phần tử HT
 - Tên sản phẩm đã công bố: "Thực phẩm bảo vệ sức khỏe Viên tiểu đêm bổ thận Kaimen".
 - Trụ sở đã chuyển về KĐT Louis Hoàng Mai, nhưng bản công bố sản phẩm và nhãn vẫn ghi địa chỉ Lương Khánh Thiện. Hỏi đơn vị làm hồ sơ công bố xem có cần cập nhật địa chỉ trên hồ sơ và nhãn không.
 - Thay địa chỉ cũ ở chân trang landing page bằng địa chỉ mới (dùng file `10-chan-trang.html`).
+- Khối "HOÀN TIỀN nếu phát hiện thấy KHÔNG ĐÚNG NHƯ QUẢNG CÁO" trên trang: chính sách đổi trả chỉ hoàn tiền khi hàng sai, lỗi hoặc không đúng thông tin công bố, không hoàn theo cảm nhận hiệu quả. Nên thêm dòng nhỏ "Xem điều kiện tại Chính sách đổi trả" có link `/chinh-sach-hoan-tien-cham-dut-dich-vu` để khách không hiểu nhầm.
 - Thêm cách dùng, đối tượng sử dụng và lưu ý, chống chỉ định theo nhãn.
 - Quảng cáo thực phẩm bảo vệ sức khỏe phải được cơ quan có thẩm quyền xác nhận nội dung trước khi chạy. Kiểm tra đã có giấy xác nhận nội dung quảng cáo chưa.
 
