@@ -7,7 +7,6 @@ Mở `00-xem-truoc-tat-ca.html` để xem toàn bộ nội dung. Phần **tô v�
 | Thông tin | Lấy từ đâu | Có trong file |
 |---|---|---|
 | Ngày cấp lần đầu, nơi cấp lần đầu | Trang 1 Giấy CN ĐKDN bản gốc (giấy xác nhận thay đổi ngày 22/10/2026 không ghi) | 09, chân trang |
-| Địa chỉ trụ sở chính: Lương Khánh Thiện hay KĐT Louis Hoàng Mai | Giấy CN ĐKDN | tất cả |
 | Giá từng gói, giá 1 lọ, đã/chưa gồm VAT | Chủ doanh nghiệp | 03 |
 | Số viên mỗi lọ đang bán (30/60/90) | Chủ doanh nghiệp | 05 |
 | Đơn vị vận chuyển, thời gian giao | Chủ doanh nghiệp | 01, 06 |
@@ -54,6 +53,8 @@ Xóa khối thông tin công ty cũ ở cuối trang, thay bằng phần tử HT
 - Landing page ghi thành phần "Cao Trinh Nữ Hoàng Cung, Bạch Tật Lê, Chi Tử, Náng Hoa Trắng". Bản công bố **không có** Bạch tật lê, Chi tử, Náng hoa trắng. Thành phần đúng: Kim anh tử, Thỏ ty tử, Trinh nữ hoàng cung, Ích trí nhân, Xà sàng tử, Tiểu hồi hương, Đỗ trọng, chiết xuất hạt bí ngô, chiết xuất cọ lùn.
 - Công dụng chỉ được nói đúng như đã công bố: "Giúp bổ thận. Hỗ trợ giảm triệu chứng tiểu đêm, tiểu nhiều lần, tiểu són do thận kém." Các câu như "hỗ trợ sức khỏe nam giới", "cân bằng hoạt động của bàng quang" không có trong bản công bố.
 - Tên sản phẩm đã công bố: "Thực phẩm bảo vệ sức khỏe Viên tiểu đêm bổ thận Kaimen".
+- Trụ sở đã chuyển về KĐT Louis Hoàng Mai, nhưng bản công bố sản phẩm và nhãn vẫn ghi địa chỉ Lương Khánh Thiện. Hỏi đơn vị làm hồ sơ công bố xem có cần cập nhật địa chỉ trên hồ sơ và nhãn không.
+- Thay địa chỉ cũ ở chân trang landing page bằng địa chỉ mới (dùng file `10-chan-trang.html`).
 - Thêm cách dùng, đối tượng sử dụng và lưu ý, chống chỉ định theo nhãn.
 - Quảng cáo thực phẩm bảo vệ sức khỏe phải được cơ quan có thẩm quyền xác nhận nội dung trước khi chạy. Kiểm tra đã có giấy xác nhận nội dung quảng cáo chưa.
 
