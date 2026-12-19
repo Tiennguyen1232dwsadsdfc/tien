@@ -155,17 +155,11 @@ Tiếp nhận và ghi nhận mã đơn/số điện thoại → Xác minh thông
 
 | Loại phản ánh / khiếu nại | Phản hồi ban đầu | Thời hạn dự kiến giải quyết |
 |---|---|---|
-
 | Phản ứng không mong muốn khi sử dụng sản phẩm | Trong 02 giờ làm việc (khuyến cáo ngừng dùng và đến cơ sở y tế ngay) | 01 - 03 ngày làm việc |
-
 | Giao hàng chậm, sai địa chỉ, sai sản phẩm/số lượng/quà tặng | Trong 04 giờ làm việc | 01 - 03 ngày làm việc |
-
 | Sản phẩm lỗi, hư hỏng, móp méo, mất niêm phong, hết hạn sử dụng | Trong 04 giờ làm việc | 03 - 07 ngày làm việc |
-
 | Thanh toán, thu hộ sai số tiền, hóa đơn | Trong 04 giờ làm việc | 01 - 03 ngày làm việc |
-
 | Yêu cầu đổi trả, hoàn tiền | Trong 24 giờ làm việc | 03 - 07 ngày làm việc |
-
 | Dữ liệu cá nhân | Trong 24 giờ làm việc | Tối đa 03 ngày làm việc |
 
 **Điều 4. Giải quyết tranh chấp**
@@ -188,11 +182,8 @@ Thực hiện Điều 8 Nghị định số 248/2026/NĐ-CP, giá sản phẩm T
 
 | Gói sản phẩm | Số lọ nhận được (lọ 60 viên) | Giá thanh toán |
 |---|---|---|
-
 | Mua 2 Tặng 1 (sử dụng 90 ngày) | 03 lọ | 1.560.000 đ |
-
 | Mua 3 Tặng 2 (sử dụng gần 6 tháng) | 05 lọ | 2.340.000 đ |
-
 | Mua 6 Tặng 5 (sử dụng 1 năm) | 11 lọ | 4.680.000 đ |
 
 Giá bán lẻ 01 lọ (60 viên): 780.000 đ.
@@ -325,13 +316,9 @@ CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99 - Website www.kaimens99.com
 
 | Kênh hỗ trợ | Thông tin liên hệ | Thời gian tiếp nhận |
 |---|---|---|
-
 | Hotline | 0398.893.091 | 08:00 - 17:00, Thứ Hai - Thứ Bảy |
-
 | Zalo | 0398.893.091 | 08:00 - 17:00, Thứ Hai - Thứ Bảy |
-
 | Email | duocminhduy2@gmail.com | 24/7, phản hồi trong 24 giờ làm việc |
-
 | Form đăng ký tư vấn | Trên website www.kaimens99.com | 24/7, nhân viên gọi lại trong giờ làm việc |
 
 **Điều 2. Nội dung hỗ trợ**
@@ -538,17 +525,11 @@ Tiếp nhận và ghi nhận mã đơn/số điện thoại → Xác minh thông
 
 | Loại phản ánh / khiếu nại | Phản hồi ban đầu | Thời hạn dự kiến giải quyết |
 |---|---|---|
-
 | Phản ứng không mong muốn khi sử dụng sản phẩm | Trong 02 giờ làm việc (khuyến cáo ngừng dùng và đến cơ sở y tế ngay) | 01 - 03 ngày làm việc |
-
 | Giao hàng chậm, sai địa chỉ, sai sản phẩm/số lượng/quà tặng | Trong 04 giờ làm việc | 01 - 03 ngày làm việc |
-
 | Sản phẩm lỗi, hư hỏng, móp méo, mất niêm phong, hết hạn sử dụng | Trong 04 giờ làm việc | 03 - 07 ngày làm việc |
-
 | Thanh toán, thu hộ sai số tiền, hóa đơn | Trong 04 giờ làm việc | 01 - 03 ngày làm việc |
-
 | Yêu cầu đổi trả, hoàn tiền | Trong 24 giờ làm việc | 03 - 07 ngày làm việc |
-
 | Dữ liệu cá nhân | Trong 24 giờ làm việc | Tối đa 03 ngày làm việc |
 
 **Điều 4. Giải quyết tranh chấp**
@@ -571,11 +552,8 @@ Thực hiện Điều 8 Nghị định số 248/2026/NĐ-CP, giá sản phẩm T
 
 | Gói sản phẩm | Số hộp nhận được | Giá thanh toán |
 |---|---|---|
-
 | Mua 2 Tặng 1 (miễn phí vận chuyển) | 03 hộp | 1.580.000 đ |
-
 | Mua 3 Tặng 2 (miễn phí vận chuyển) | 05 hộp | 2.370.000 đ |
-
 | Mua 4 Tặng 3 (miễn phí vận chuyển) | 07 hộp | 3.160.000 đ |
 
 Giá bán lẻ 01 hộp (1 lọ 100ml): 790.000 đ.
@@ -708,13 +686,9 @@ CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99 - Website www.caophuckhopct
 
 | Kênh hỗ trợ | Thông tin liên hệ | Thời gian tiếp nhận |
 |---|---|---|
-
 | Hotline | 0879.419.711 | 08:00 - 17:00, Thứ Hai - Thứ Bảy |
-
 | Zalo | 0879.419.711 | 08:00 - 17:00, Thứ Hai - Thứ Bảy |
-
 | Email | duocminhduy2@gmail.com | 24/7, phản hồi trong 24 giờ làm việc |
-
 | Form đăng ký tư vấn | Trên website www.caophuckhopctys99.com | 24/7, nhân viên gọi lại trong giờ làm việc |
 
 **Điều 2. Nội dung hỗ trợ**
