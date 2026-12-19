@@ -6,11 +6,10 @@ Mở `00-xem-truoc-tat-ca.html` để xem toàn bộ nội dung. Phần **tô v�
 
 | Thông tin | Lấy từ đâu | Có trong file |
 |---|---|---|
-| Ngày cấp lần đầu, nơi cấp | Giấy CN ĐKDN | 09, chân trang |
-| Họ tên, chức danh người đại diện | Giấy CN ĐKDN | 09, chân trang |
-| Địa chỉ trụ sở (kiểm tra đúng từng chữ, có phường) | Giấy CN ĐKDN | tất cả |
+| Ngày cấp lần đầu, nơi cấp lần đầu | Trang 1 Giấy CN ĐKDN bản gốc (giấy xác nhận thay đổi ngày 22/10/2026 không ghi) | 09, chân trang |
+| Địa chỉ trụ sở chính: Lương Khánh Thiện hay KĐT Louis Hoàng Mai | Giấy CN ĐKDN | tất cả |
 | Giá từng gói, giá 1 lọ, đã/chưa gồm VAT | Chủ doanh nghiệp | 03 |
-| Số giấy tiếp nhận bản công bố, nhà sản xuất, hạn dùng, đối tượng dùng, chống chỉ định | Nhãn và hồ sơ công bố sản phẩm | 05 |
+| Số viên mỗi lọ đang bán (30/60/90) | Chủ doanh nghiệp | 05 |
 | Đơn vị vận chuyển, thời gian giao | Chủ doanh nghiệp | 01, 06 |
 | Số ngày đổi trả, thời gian hoàn tiền | Chủ doanh nghiệp | 06 |
 | Tài khoản ngân hàng (nếu nhận chuyển khoản) | Chủ doanh nghiệp | 04 |
@@ -50,6 +49,13 @@ Xóa khối thông tin công ty cũ ở cuối trang, thay bằng phần tử HT
 3. Ngay dưới ô đó (trên nút gửi), thêm phần tử HTML chứa `11-dong-y-dieu-khoan.html`, gồm link đến các chính sách, mở tab mới.
 
 ## Bước 5. Sửa nội dung landing page chính
+
+**Sửa cho khớp bản công bố số 6253/2023/ĐKSP (quan trọng nhất):**
+- Landing page ghi thành phần "Cao Trinh Nữ Hoàng Cung, Bạch Tật Lê, Chi Tử, Náng Hoa Trắng". Bản công bố **không có** Bạch tật lê, Chi tử, Náng hoa trắng. Thành phần đúng: Kim anh tử, Thỏ ty tử, Trinh nữ hoàng cung, Ích trí nhân, Xà sàng tử, Tiểu hồi hương, Đỗ trọng, chiết xuất hạt bí ngô, chiết xuất cọ lùn.
+- Công dụng chỉ được nói đúng như đã công bố: "Giúp bổ thận. Hỗ trợ giảm triệu chứng tiểu đêm, tiểu nhiều lần, tiểu són do thận kém." Các câu như "hỗ trợ sức khỏe nam giới", "cân bằng hoạt động của bàng quang" không có trong bản công bố.
+- Tên sản phẩm đã công bố: "Thực phẩm bảo vệ sức khỏe Viên tiểu đêm bổ thận Kaimen".
+- Thêm cách dùng, đối tượng sử dụng và lưu ý, chống chỉ định theo nhãn.
+- Quảng cáo thực phẩm bảo vệ sức khỏe phải được cơ quan có thẩm quyền xác nhận nội dung trước khi chạy. Kiểm tra đã có giấy xác nhận nội dung quảng cáo chưa.
 
 - Ghi giá cụ thể cho từng gói (thay câu "Giá chỉ vài trăm ngàn").
 - Mục "Vấn đề đang gặp" thu thông tin sức khỏe, là dữ liệu nhạy cảm: nên đổi thành "không bắt buộc", hoặc bỏ đi.
