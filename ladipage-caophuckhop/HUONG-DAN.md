@@ -6,10 +6,9 @@ Thông tin công ty (ĐKDN, người đại diện, địa chỉ trụ sở mớ
 
 ## Bước 1. Điền thông tin còn thiếu
 
-Thông tin sản phẩm đã lấy theo Giấy tiếp nhận số **4697/2023/ĐKSP** (Cục ATTP, 31/05/2023). Giá 780.000 đ/hộp; giá gói tính theo số hộp phải trả (Mua 2 Tặng 1 = 1.560.000 đ; Mua 3 Tặng 2 = 2.340.000 đ; Mua 4 Tặng 3 = 3.120.000 đ). Còn cần xác nhận:
+Thông tin sản phẩm đã lấy theo Giấy tiếp nhận số **4697/2023/ĐKSP** (Cục ATTP, 31/05/2023). Giá 790.000 đ/hộp, đã gồm VAT; giá gói tính theo số hộp phải trả (Mua 2 Tặng 1 = 1.580.000 đ; Mua 3 Tặng 2 = 2.370.000 đ; Mua 4 Tặng 3 = 3.160.000 đ). Còn cần xác nhận:
 
 - Dung tích lọ đang bán (80, 100 hay 120ml) - file 03, 05.
-- Giá đã gồm VAT chưa - file 03.
 
 Đang dùng hotline **0879.419.711** (cũng là số Zalo) và email **duocminhduy2@gmail.com**. Trang chủ hiện ghi email manhtt.pa@gmail.com; nên dùng một email thống nhất của công ty.
 
