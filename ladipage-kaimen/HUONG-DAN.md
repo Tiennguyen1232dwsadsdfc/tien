@@ -6,16 +6,15 @@ Mở `00-xem-truoc-tat-ca.html` để xem toàn bộ nội dung. Phần **tô v�
 
 | Thông tin | Lấy từ đâu | Có trong file |
 |---|---|---|
-| Ngày cấp lần đầu, nơi cấp lần đầu | Trang 1 Giấy CN ĐKDN bản gốc (giấy xác nhận thay đổi ngày 22/10/2026 không ghi) | 09, chân trang |
-| Giá từng gói, giá 1 lọ, đã/chưa gồm VAT | Chủ doanh nghiệp | 03 |
-| Số viên mỗi lọ đang bán (30/60/90) | Chủ doanh nghiệp | 05 |
-| Đơn vị vận chuyển, thời gian giao | Chủ doanh nghiệp | 01, 06 |
-| Số ngày đổi trả, thời gian hoàn tiền | Chủ doanh nghiệp | 06 |
+| Giá đã/chưa gồm VAT (và thuế suất nếu chưa gồm) | Chủ doanh nghiệp | 03 |
+| Thời gian giao hàng nội thành / tỉnh | Chủ doanh nghiệp | 06 |
 | Tài khoản ngân hàng (nếu nhận chuyển khoản) | Chủ doanh nghiệp | 04 |
-| Giờ làm việc, số Zalo | Chủ doanh nghiệp | 01, 02, 07 |
-| Ngày hiệu lực | Chủ doanh nghiệp | tất cả |
+| Ngày làm việc trong tuần, số Zalo | Chủ doanh nghiệp | 01, 02, 07 |
+| Ngày hiệu lực, thời gian áp dụng ưu đãi | Chủ doanh nghiệp | tất cả, 03 |
 
-Các mức thời gian trong bảng khiếu nại (file 02) và điều kiện đổi trả (file 06) là **mức tôi đề xuất**, bạn sửa lại cho đúng cách công ty đang làm.
+Giá các gói trong file 03 được tính theo 780.000 đ/lọ, khách trả tiền cho số lọ mua, lọ tặng miễn phí (Mua 2 Tặng 1 = 1.560.000 đ; Mua 3 Tặng 2 = 2.340.000 đ; Mua 6 Tặng 5 = 4.680.000 đ). Sửa lại nếu công ty bán giá khác.
+
+Bảng thời hạn xử lý khiếu nại (file 02) là **mức tôi đề xuất**, bạn sửa lại cho đúng cách công ty đang làm.
 
 ## Bước 2. Tạo 9 trang chính sách trên LadiPage
 
