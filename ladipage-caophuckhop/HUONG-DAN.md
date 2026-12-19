@@ -6,10 +6,10 @@ Thông tin công ty (ĐKDN, người đại diện, địa chỉ trụ sở mớ
 
 ## Bước 1. Điền thông tin còn thiếu
 
-| Thông tin | Lấy từ đâu | File |
-|---|---|---|
-| Tên sản phẩm, số giấy tiếp nhận bản công bố, ngày cấp, thành phần, công dụng, đối tượng, cách dùng, chống chỉ định, quy cách, hạn dùng, nhà sản xuất | Giấy tiếp nhận và bản công bố sản phẩm, nhãn | 05 |
-| Giá 1 hộp/lọ và giá từng gói, xác nhận giá đã gồm VAT | Chủ doanh nghiệp | 03 |
+Thông tin sản phẩm đã lấy theo Giấy tiếp nhận số **4697/2023/ĐKSP** (Cục ATTP, 31/05/2023). Giá 780.000 đ/hộp; giá gói tính theo số hộp phải trả (Mua 2 Tặng 1 = 1.560.000 đ; Mua 3 Tặng 2 = 2.340.000 đ; Mua 4 Tặng 3 = 3.120.000 đ). Còn cần xác nhận:
+
+- Dung tích lọ đang bán (80, 100 hay 120ml) - file 03, 05.
+- Giá đã gồm VAT chưa - file 03.
 
 Đang dùng hotline **0879.419.711** (cũng là số Zalo) và email **duocminhduy2@gmail.com**. Trang chủ hiện ghi email manhtt.pa@gmail.com; nên dùng một email thống nhất của công ty.
 
@@ -51,9 +51,13 @@ Thực phẩm bảo vệ sức khỏe chỉ được nói **đúng công dụng 
 - Ảnh "TRƯỚC & SAU KHI DÙNG"
 - "Bệnh nhân Phì tuyến tiền liệt, Tiểu buốt…" (không liên quan xương khớp)
 
+Công dụng **duy nhất được phép ghi** (theo bản công bố 4697/2023/ĐKSP): "Hỗ trợ mạnh gân cốt. Hỗ trợ giảm các triệu chứng đau lưng, mỏi gối, đau nhức xương khớp."
+
 Thêm:
 - Giá cụ thể từng gói (thay "ƯU TIÊN NHẬN BÁO GIÁ").
-- Thành phần, công dụng, cách dùng, lưu ý theo bản công bố.
+- Thành phần (Dây đau xương, Thổ phục linh, Cốt toái bổ, Thiên niên kiện, Hy thiêm, Lá lốt, Hoạt huyết đằng, Thành ngạnh, Bình vôi, Ráy, Thủy ngưu giác), cách dùng "Người lớn uống 10ml/lần x 2 lần/ngày" và lưu ý theo nhãn.
+- Bản công bố ghi sản phẩm **dạng lỏng**, uống 10ml/lần. Nếu trang mô tả "cao cô đặc hòa nước" thì cách dùng phải khớp nhãn đã công bố.
+- Trụ sở đã chuyển về KĐT Louis Hoàng Mai nhưng bản công bố và nhãn vẫn ghi địa chỉ Lương Khánh Thiện; hỏi đơn vị làm hồ sơ công bố xem có cần cập nhật không.
 
 Đồng hồ "ƯU ĐÃI KẾT THÚC SAU" và "TẶNG 99 CÔ CHÚ ĐẦU TIÊN" chỉ giữ nếu là chương trình có thật, có thời hạn thật. Kiểm tra đã có giấy xác nhận nội dung quảng cáo thực phẩm bảo vệ sức khỏe chưa. Không gắn logo "Đã thông báo Bộ Công Thương" trước khi hồ sơ được duyệt.
 
