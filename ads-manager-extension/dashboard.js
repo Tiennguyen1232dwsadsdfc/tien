@@ -71,20 +71,25 @@ const COLUMNS = [
       if (a.dailyLimit) return `<span title="Giới hạn chi tiêu hàng ngày do Meta đặt cho tài khoản này">${mval(a, a.dailyLimit)}<span class="muted"> /ngày</span></span>`;
       return '<span class="muted">Chưa đặt</span>';
     } },
-  { key: 'setLimit', label: 'Đặt giới hạn chi tiêu', sort: 'spendCap', w: 170,
+  { key: 'setLimit', label: 'Đặt giới hạn chi tiêu', sort: 'capLeft', w: 230,
+    // Hiện SỐ TIỀN CÒN LẠI trước khi chạm giới hạn (giống trang Thanh toán của Facebook):
+    //   Còn lại: 945.645
+    //   [thanh tiến độ]
+    //   đã tiêu 2.554.355 / 3.500.000      [Đặt giới hạn]
     cell: a => {
       const cap = a.spendCap, sp = a.amountSpent || 0;
-      let bar, tip;
+      const btn = `<button class="setlim" data-id="${esc(a.id)}" title="Đặt / gỡ / đặt lại giới hạn chi tiêu cho tài khoản">Đặt giới hạn</button>`;
       if (cap && cap > 0) {
-        const pct = Math.min(sp / cap * 100, 100);
+        const left = Math.max(cap - sp, 0), pct = Math.min(sp / cap * 100, 100);
         const cls = pct >= 90 ? 'danger' : (pct >= 70 ? 'warn' : '');
-        tip = `Đã tiêu ${mval(a, sp)} / Giới hạn ${mval(a, cap)} ${curOf(a)} (${pct.toFixed(0)}%)`;
-        bar = `<div class="lim-bar ${cls}"><i style="width:${pct}%"></i></div>`;
-      } else {
-        tip = a.dailyLimit ? `Chưa tự đặt giới hạn. Meta cho chạy tối đa ${mval(a, a.dailyLimit)} ${curOf(a)}/ngày` : 'Chưa đặt giới hạn chi tiêu';
-        bar = `<div class="lim-bar none"><i></i></div>`;
+        const tip = `Còn lại ${mval(a, left)} ${curOf(a)} · Đã tiêu ${mval(a, sp)} / Giới hạn ${mval(a, cap)} ${curOf(a)} (${pct.toFixed(0)}%)`;
+        return `<div class="lim-wrap" title="${esc(tip)}">`
+          + `<div class="lim-left ${cls}"><span class="lim-lbl">Còn lại</span><b>${mval(a, left)}</b></div>`
+          + `<div class="lim-bar ${cls}"><i style="width:${pct}%"></i></div>`
+          + `<div class="lim-row"><span class="lim-sub"><span class="muted">đã tiêu</span> ${mval(a, sp)}</span>${btn}</div></div>`;
       }
-      return `<div class="lim-wrap" title="${esc(tip)}">${bar}<button class="setlim" data-id="${esc(a.id)}" title="Đặt giới hạn chi tiêu cho tài khoản">Đặt giới hạn</button></div>`;
+      const tip = a.dailyLimit ? `Chưa tự đặt giới hạn. Meta cho chạy tối đa ${mval(a, a.dailyLimit)} ${curOf(a)}/ngày` : 'Chưa đặt giới hạn chi tiêu';
+      return `<div class="lim-wrap" title="${esc(tip)}"><div class="lim-left none"><span class="lim-lbl">Giới hạn</span><span class="muted">Chưa đặt</span></div><div class="lim-bar none"><i></i></div><div class="lim-row"><span class="lim-sub muted">${a.dailyLimit ? 'Meta: ' + mval(a, a.dailyLimit) + '/ngày' : '—'}</span>${btn}</div></div>`;
     } },
   { key: 'spent', label: 'Tổng tiêu', num: true, sort: 'spent', dyn: true, sumSpent: true, w: 120,
     cell: a => { const sp = spent(a); return sp === undefined ? '<span class="muted">…</span>' : (sp === null ? '<span class="muted">lỗi</span>' : `<span title="${esc(spentTip(a))}">${mval(a, sp)}</span>`); } },
@@ -802,6 +807,7 @@ function currentAccounts() { return (DATA && DATA.accounts) || []; }
 
 function sortValue(a, key) {
   if (key === 'spent') return spent(a);
+  if (key === 'capLeft') return a.spendCap > 0 ? Math.max(a.spendCap - (a.amountSpent || 0), 0) : null;
   if (key === 'note') return NOTES[a.id] || '';
   if (key === 'createdTime') return a.createdTime ? Date.parse(a.createdTime) : null;
   return a[key];
@@ -1034,7 +1040,7 @@ function csvCell(c, a) {
     case 'threshold': return a.threshold ?? '';
     case 'thresholdLeft': return a.thresholdLeft ?? '';
     case 'spendCap': return a.spendCap ?? (a.dailyLimit ? a.dailyLimit + '/ngày (Meta)' : '');
-    case 'setLimit': return a.spendCap ?? '';
+    case 'setLimit': return a.spendCap > 0 ? Math.max(a.spendCap - (a.amountSpent || 0), 0) : '';
     case 'spent': return spent(a) ?? '';
     case 'accountType': return csv(a.accountType || '');
     case 'payment': return csv((a.paymentMethods || []).length ? a.paymentMethods.map(p => (p.isDefault ? '[Mặc định] ' : '') + p.label + (p.sub ? ' (' + p.sub + ')' : '')).join(' | ') : (a.payment || ''));
