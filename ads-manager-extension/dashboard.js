@@ -71,7 +71,7 @@ const COLUMNS = [
       if (a.dailyLimit) return `<span title="Giới hạn chi tiêu hàng ngày do Meta đặt cho tài khoản này">${mval(a, a.dailyLimit)}<span class="muted"> /ngày</span></span>`;
       return '<span class="muted">Chưa đặt</span>';
     } },
-  { key: 'setLimit', label: 'Đặt giới hạn chi tiêu', sort: 'capLeft', w: 230,
+  { key: 'setLimit', label: 'Đặt giới hạn chi tiêu', sort: 'capLeft', w: 262,
     // Hiện SỐ TIỀN CÒN LẠI trước khi chạm giới hạn (giống trang Thanh toán của Facebook):
     //   Còn lại: 945.645
     //   [thanh tiến độ]
