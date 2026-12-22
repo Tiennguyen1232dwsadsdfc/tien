@@ -27,22 +27,22 @@
 
 ---
 ## 1. Thông tin sản phẩm (đúng bản công bố, dùng nguyên văn)
-- Tên sản phẩm: [CẦN ĐIỀN: tên sản phẩm theo bản công bố]
-- Giấy tiếp nhận đăng ký bản công bố: [CẦN ĐIỀN: số giấy tiếp nhận, ngày cấp]
-- Thành phần: [CẦN ĐIỀN: theo bản công bố]
-- Công dụng (chỉ được ghi đúng câu này): **[CẦN ĐIỀN: chép nguyên văn công dụng trong bản công bố]**
-- Cách dùng: [CẦN ĐIỀN: theo nhãn]
-- Lưu ý: Thực phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh. [CẦN ĐIỀN: lưu ý, chống chỉ định theo nhãn]
+- Tên sản phẩm: Thực phẩm bảo vệ sức khỏe Dây thìa canh lá to
+- Giấy tiếp nhận đăng ký bản công bố: 12644/2019/ĐKSP (Cục ATTP, 14/11/2019) - tổ chức công bố: Công ty Cổ phần Dược Minh Duy (MSDN 0107919861); S99 là đơn vị phân phối
+- Thành phần: Mỗi viên nang cứng: Cao dây thìa canh 250mg; Cao giảo cổ lam 50mg; Cao cam thảo đất 50mg; Cao mướp đắng 30mg; Cao tỏi đen 10mg.
+- Công dụng (chỉ được ghi đúng câu này): **Hỗ trợ ổn định và giúp giảm đường huyết. Giúp giảm biến chứng do tiểu đường.**
+- Cách dùng: Ngày uống 2 lần, mỗi lần 1 - 2 viên. Uống trước khi ăn hoặc ngay sau ăn.
+- Lưu ý: Thực phẩm này không phải là thuốc, không có tác dụng thay thế thuốc chữa bệnh. Không sử dụng cho người mẫn cảm với bất cứ thành phần nào của sản phẩm. Người bị tiểu đường không phụ thuộc insulin chỉ được sử dụng khi có hướng dẫn của thầy thuốc.
 - Hotline/Zalo: 0364.921.321 (08:00 - 17:00, Thứ Hai - Thứ Bảy)
 
 **Bảng giá (đã gồm VAT, miễn phí giao hàng toàn quốc, thanh toán khi nhận hàng):**
 
 | Gói | Giá |
 |---|---|
-| 1 [hộp/lọ] | [CẦN ĐIỀN] đ |
-| Mua 2 Tặng 1 | [CẦN ĐIỀN] đ |
-| Mua 3 Tặng 2 | [CẦN ĐIỀN] đ |
-| Mua 4 Tặng 3 | [CẦN ĐIỀN] đ |
+| 1 lọ 60 viên (hộp 1 lọ) | 760.000 đ |
+| Mua 2 Tặng 1 (3 lọ) | 1.520.000 đ |
+| Mua 3 Tặng 2 (5 lọ) | 2.280.000 đ |
+| Mua 4 Tặng 3 (7 lọ) | 3.040.000 đ |
 
 ## 2. Xóa hoặc sửa trên landing page chính
 - Chữ mẫu chưa sửa: "Nội dung cột [Title]", "Nội dung cột [Content]", "Nội dung cột [Time]"
@@ -54,10 +54,12 @@
 - "Mua nhiều tặng nhiều, chỉ trong hôm nay", đồng hồ "Ưu đãi trong ngày kết thúc sau", "Tri ân 99 cô chú đặt hàng đầu tiên" → chỉ giữ nếu là chương trình có thật, có thời hạn thật
 
 ## 3. Thêm / chỉnh
-- Thống nhất quy cách: trang đang ghi lúc "Hộp Lớn", lúc "lọ 60 viên" → dùng một quy cách đúng bản công bố
+- Thống nhất quy cách: trang đang ghi lúc "Hộp Lớn", lúc "lọ 60 viên" → dùng "lọ 60 viên (hộp 1 lọ)"
 - Thống nhất số điện thoại: trang đang có 0364.921.321, 0375.666.393, 0379.077.960 → dùng 0364.921.321 cho cả trang (sửa nếu dùng số khác)
 - Ghi giá cụ thể từng gói
 - Thêm email duocminhduy2@gmail.com
+- Sửa câu "Dây Thìa Canh Lá To… được nghiên cứu và phát triển bởi CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99" → "Sản phẩm do Công ty Cổ phần Dược Minh Duy công bố (số 12644/2019/ĐKSP), sản xuất tại Chi nhánh Công ty CP Dược phẩm Syntech - Nhà máy Hải Dương; Công ty CP Đầu tư và Công nghệ S99 phân phối"
+- Bỏ lựa chọn "Tiểu Đường Tuýp 1" (sản phẩm công bố cho người tiểu đường, rối loạn dung nạp đường huyết; nhãn ghi người không phụ thuộc insulin chỉ dùng khi có hướng dẫn của thầy thuốc)
 - Gỡ các cửa sổ (popup) chính sách cũ "Chính sách bảo mật / Điều khoản sử dụng / Chính sách đổi trả / Chính sách vận chuyển / Giới thiệu" (chép từ sản phẩm khác, link sai /612-554-8415, giải quyết tranh chấp tại TP Hồ Chí Minh, hiệu lực 28/06/2023) → thay bằng link tới 9 trang mới
 - Thêm ô đồng ý vào **khoảng 6 form** trên trang (xem Việc cần làm số 3).
 - Thay toàn bộ chân trang cũ (thiếu ngày cấp, nơi cấp, người đại diện, email và link 9 chính sách) bằng chân trang ở mục 4.
@@ -98,7 +100,7 @@ CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99 - Website www.tieuduong-dtc
 
 **Điều 1. Phạm vi áp dụng**
 
-Chính sách này quy định việc thu thập, sử dụng, lưu trữ và bảo vệ dữ liệu cá nhân của Khách hàng khi truy cập và đặt mua sản phẩm Dây thìa canh lá to trên website **www.tieuduong-dtclt.vn** thuộc quyền sở hữu của **CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99** (MST: 0109677946), thực hiện theo Điều 5 Nghị định số 248/2026/NĐ-CP và pháp luật về bảo vệ dữ liệu cá nhân.
+Chính sách này quy định việc thu thập, sử dụng, lưu trữ và bảo vệ dữ liệu cá nhân của Khách hàng khi truy cập và đặt mua sản phẩm Thực phẩm bảo vệ sức khỏe Dây thìa canh lá to trên website **www.tieuduong-dtclt.vn** thuộc quyền sở hữu của **CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99** (MST: 0109677946), thực hiện theo Điều 5 Nghị định số 248/2026/NĐ-CP và pháp luật về bảo vệ dữ liệu cá nhân.
 
 **Điều 2. Thông tin được thu thập và mục đích**
 
@@ -173,21 +175,21 @@ CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99 - Website www.tieuduong-dtc
 
 **Điều 1. Nguyên tắc niêm yết giá**
 
-Thực hiện Điều 8 Nghị định số 248/2026/NĐ-CP, giá sản phẩm Dây thìa canh lá to trên www.tieuduong-dtclt.vn được niêm yết công khai bằng đồng Việt Nam (VNĐ).
+Thực hiện Điều 8 Nghị định số 248/2026/NĐ-CP, giá sản phẩm Thực phẩm bảo vệ sức khỏe Dây thìa canh lá to trên www.tieuduong-dtclt.vn được niêm yết công khai bằng đồng Việt Nam (VNĐ).
 
 **Điều 2. Bảng giá**
 
-| Gói sản phẩm | Số [CẦN ĐIỀN: hộp/lọ] nhận được | Giá thanh toán |
+| Gói sản phẩm | Số lọ nhận được (lọ 60 viên) | Giá thanh toán |
 |---|---|---|
-| Mua 2 Tặng 1 (miễn phí vận chuyển) | 03 | [CẦN ĐIỀN: giá] đ |
-| Mua 3 Tặng 2 (miễn phí vận chuyển) | 05 | [CẦN ĐIỀN: giá] đ |
-| Mua 4 Tặng 3 (miễn phí vận chuyển) | 07 | [CẦN ĐIỀN: giá] đ |
+| Mua 2 Tặng 1 (miễn phí vận chuyển) | 03 lọ | 1.520.000 đ |
+| Mua 3 Tặng 2 (miễn phí vận chuyển) | 05 lọ | 2.280.000 đ |
+| Mua 4 Tặng 3 (miễn phí vận chuyển) | 07 lọ | 3.040.000 đ |
 
-Giá bán lẻ 01 [CẦN ĐIỀN: hộp/lọ, quy cách]: [CẦN ĐIỀN: giá] đ.
+Giá bán lẻ 01 lọ 60 viên (hộp 1 lọ): 760.000 đ.
 
 **Điều 3. Thuế giá trị gia tăng và chi phí phát sinh**
 
-Giá niêm yết đã bao gồm thuế giá trị gia tăng (VAT). Khách hàng không phải trả thêm bất kỳ khoản phí ẩn nào. [CẦN ĐIỀN: xác nhận giá đã gồm VAT]
+Giá niêm yết đã bao gồm thuế giá trị gia tăng (VAT). Khách hàng không phải trả thêm bất kỳ khoản phí ẩn nào.
 
 Phí giao hàng: miễn phí giao hàng toàn quốc. Ngoài giá đã xác nhận, Khách hàng không phải trả thêm chi phí nào khác.
 
@@ -225,31 +227,29 @@ CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99 - Website www.tieuduong-dtc
 
 **Điều 1. Hàng hóa cung cấp**
 
-Thực hiện Điều 9 Nghị định số 248/2026/NĐ-CP, **CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99** (MST: 0109677946) cung cấp sản phẩm **Dây thìa canh lá to** trên website www.tieuduong-dtclt.vn. Thông tin sản phẩm:
+Thực hiện Điều 9 Nghị định số 248/2026/NĐ-CP, **CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99** (MST: 0109677946) cung cấp sản phẩm **Thực phẩm bảo vệ sức khỏe Dây thìa canh lá to** trên website www.tieuduong-dtclt.vn. Thông tin sản phẩm:
 
 - Loại sản phẩm: thực phẩm bảo vệ sức khỏe. **Sản phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh.**
 
-- Tên sản phẩm đầy đủ theo bản công bố: [CẦN ĐIỀN: tên sản phẩm].
+- Giấy tiếp nhận đăng ký bản công bố sản phẩm số **12644/2019/ĐKSP** do Cục An toàn thực phẩm - Bộ Y tế cấp ngày 14/11/2019.
 
-- Giấy tiếp nhận đăng ký bản công bố sản phẩm số [CẦN ĐIỀN: số giấy tiếp nhận] do [CẦN ĐIỀN: cơ quan cấp] cấp ngày [CẦN ĐIỀN: ngày cấp].
+- Thành phần trong mỗi viên nang cứng: Cao dây thìa canh 250mg; Cao giảo cổ lam 50mg; Cao cam thảo đất 50mg; Cao mướp đắng 30mg; Cao tỏi đen 10mg. Phụ liệu: Lactose, talc, magnesium stearate, vỏ nang gelatin vừa đủ 1 viên 600mg.
 
-- Thành phần: [CẦN ĐIỀN: thành phần và hàm lượng theo bản công bố].
+- Công dụng: Hỗ trợ ổn định và giúp giảm đường huyết. Giúp giảm biến chứng do tiểu đường.
 
-- Công dụng: [CẦN ĐIỀN: chép đúng nguyên văn công dụng trong bản công bố].
+- Đối tượng sử dụng: Người bị bệnh tiểu đường, người có nguy cơ bị tiểu đường, rối loạn dung nạp đường huyết.
 
-- Đối tượng sử dụng: [CẦN ĐIỀN: theo bản công bố / nhãn].
+- Cách dùng: Ngày uống 2 lần, mỗi lần 1 - 2 viên. Uống trước khi ăn hoặc ngay sau ăn.
 
-- Cách dùng: [CẦN ĐIỀN: theo nhãn].
+- Lưu ý: Không sử dụng cho người mẫn cảm với bất cứ thành phần nào của sản phẩm. Người bị tiểu đường không phụ thuộc insulin chỉ được sử dụng khi có hướng dẫn của thầy thuốc.
 
-- Lưu ý, chống chỉ định: [CẦN ĐIỀN: theo nhãn].
+- Quy cách: viên nang cứng 600mg ± 7,5%; lọ 60 viên, hộp 1 lọ.
 
-- Quy cách, dạng bào chế: [CẦN ĐIỀN: theo bản công bố].
+- Hạn sử dụng: 36 tháng kể từ ngày sản xuất, hạn sử dụng in trên bao bì. Bảo quản: nơi khô, thoáng mát, tránh ánh sáng.
 
-- Hạn sử dụng và bảo quản: [CẦN ĐIỀN: theo bản công bố].
+- Cơ sở sản xuất: Chi nhánh Công ty Cổ phần Dược phẩm Syntech - Nhà máy Hải Dương, địa chỉ: Lô CN 3, cụm Công nghiệp Ba Hàng, xã Nam Đồng, thành phố Hải Dương, tỉnh Hải Dương, Việt Nam. Xuất xứ: Việt Nam.
 
-- Cơ sở sản xuất: [CẦN ĐIỀN: tên, địa chỉ cơ sở sản xuất]. Xuất xứ: [CẦN ĐIỀN: xuất xứ].
-
-- Tổ chức chịu trách nhiệm về sản phẩm: CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99.
+- Tổ chức công bố và chịu trách nhiệm về sản phẩm: Công ty Cổ phần Dược Minh Duy (MSDN 0107919861). CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99 là đơn vị phân phối sản phẩm trên website www.tieuduong-dtclt.vn.
 
 **Điều 2. Điều kiện và hạn chế**
 
@@ -336,7 +336,7 @@ CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99 - Website www.tieuduong-dtc
 
 **Điều 1. Phạm vi áp dụng**
 
-Điều khoản này áp dụng cho mọi giao dịch đặt mua sản phẩm Dây thìa canh lá to trên website **www.tieuduong-dtclt.vn** của **CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99** (MST: 0109677946), theo Luật Thương mại điện tử năm 2025 và Nghị định số 248/2026/NĐ-CP. Khi đặt hàng, Khách hàng xác nhận đã đọc và đồng ý với Điều khoản này.
+Điều khoản này áp dụng cho mọi giao dịch đặt mua sản phẩm Thực phẩm bảo vệ sức khỏe Dây thìa canh lá to trên website **www.tieuduong-dtclt.vn** của **CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99** (MST: 0109677946), theo Luật Thương mại điện tử năm 2025 và Nghị định số 248/2026/NĐ-CP. Khi đặt hàng, Khách hàng xác nhận đã đọc và đồng ý với Điều khoản này.
 
 **Điều 2. Trình tự đặt hàng, rà soát đơn và giao kết hợp đồng (Điều 12 Luật TMĐT 2025)**
 
