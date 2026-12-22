@@ -1,6 +1,6 @@
 # YÊU CẦU CHỈNH SỬA LANDING PAGE THEO LUẬT THƯƠNG MẠI ĐIỆN TỬ 2025 VÀ NGHỊ ĐỊNH 248/2026/NĐ-CP
 
-Áp dụng cho landing page LadiPage **www.tieuduong-dtclt.vn** (Dây thìa canh lá to) của CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99.
+Áp dụng cho landing page LadiPage **www.tieuduong-dtclt.vn** (Dây thìa canh lá to) của CÔNG TY CỔ PHẦN DƯỢC MINH DUY.
 
 ## Nguyên tắc chung
 1. **Nhân bản (duplicate) landing page trước khi sửa** để giữ bản cũ.
@@ -19,16 +19,16 @@
 4. **Sửa nội dung quảng cáo** theo danh sách.
 
 ## Thông tin doanh nghiệp
-- Tên: CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99
-- MST/Mã số doanh nghiệp: 0109677946 - cấp lần đầu ngày 21/06/2021 tại Phòng Đăng ký kinh doanh - Sở Kế hoạch và Đầu tư thành phố Hà Nội; đăng ký thay đổi gần nhất ngày 22/10/2026 tại Phòng Đăng ký kinh doanh và Tài chính doanh nghiệp - Sở Tài chính thành phố Hà Nội
-- Địa chỉ trụ sở: Số 11, đường Louis 1-LK1, KĐT Louis Hoàng Mai, Phường Hoàng Mai, Thành phố Hà Nội, Việt Nam
-- Người đại diện theo pháp luật: LÊ VĂN DUY (Giám đốc)
+- Tên: CÔNG TY CỔ PHẦN DƯỢC MINH DUY
+- MST/Mã số doanh nghiệp: 0107919861 - cấp lần đầu ngày [CẦN ĐIỀN] tại [CẦN ĐIỀN]
+- Địa chỉ trụ sở: [CẦN ĐIỀN: địa chỉ hiện tại theo ĐKDN]
+- Người đại diện theo pháp luật: [CẦN ĐIỀN: họ tên, chức danh]
 - Email: duocminhduy2@gmail.com
 
 ---
 ## 1. Thông tin sản phẩm (đúng bản công bố, dùng nguyên văn)
 - Tên sản phẩm: Thực phẩm bảo vệ sức khỏe Dây thìa canh lá to
-- Giấy tiếp nhận đăng ký bản công bố: 12644/2019/ĐKSP (Cục ATTP, 14/11/2019) - tổ chức công bố: Công ty Cổ phần Dược Minh Duy (MSDN 0107919861); S99 là đơn vị phân phối
+- Giấy tiếp nhận đăng ký bản công bố: 12644/2019/ĐKSP (Cục ATTP, 14/11/2019) - tổ chức công bố: Công ty Cổ phần Dược Minh Duy (MSDN 0107919861)
 - Thành phần: Mỗi viên nang cứng: Cao dây thìa canh 250mg; Cao giảo cổ lam 50mg; Cao cam thảo đất 50mg; Cao mướp đắng 30mg; Cao tỏi đen 10mg.
 - Công dụng (chỉ được ghi đúng câu này): **Hỗ trợ ổn định và giúp giảm đường huyết. Giúp giảm biến chứng do tiểu đường.**
 - Cách dùng: Ngày uống 2 lần, mỗi lần 1 - 2 viên. Uống trước khi ăn hoặc ngay sau ăn.
@@ -58,21 +58,22 @@
 - Thống nhất số điện thoại: trang đang có 0364.921.321, 0375.666.393, 0379.077.960 → dùng 0364.921.321 cho cả trang (sửa nếu dùng số khác)
 - Ghi giá cụ thể từng gói
 - Thêm email duocminhduy2@gmail.com
-- Sửa câu "Dây Thìa Canh Lá To… được nghiên cứu và phát triển bởi CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99" → "Sản phẩm do Công ty Cổ phần Dược Minh Duy công bố (số 12644/2019/ĐKSP), sản xuất tại Chi nhánh Công ty CP Dược phẩm Syntech - Nhà máy Hải Dương; Công ty CP Đầu tư và Công nghệ S99 phân phối"
+- Đổi toàn bộ thông tin doanh nghiệp trên trang từ CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99 (MST 0109677946) sang CÔNG TY CỔ PHẦN DƯỢC MINH DUY (MST 0107919861)
+- Sửa câu "Dây Thìa Canh Lá To… được nghiên cứu và phát triển bởi CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99" → "Sản phẩm do Công ty Cổ phần Dược Minh Duy công bố (số 12644/2019/ĐKSP), sản xuất tại Chi nhánh Công ty CP Dược phẩm Syntech - Nhà máy Hải Dương"
 - Bỏ lựa chọn "Tiểu Đường Tuýp 1" (sản phẩm công bố cho người tiểu đường, rối loạn dung nạp đường huyết; nhãn ghi người không phụ thuộc insulin chỉ dùng khi có hướng dẫn của thầy thuốc)
 - Gỡ các cửa sổ (popup) chính sách cũ "Chính sách bảo mật / Điều khoản sử dụng / Chính sách đổi trả / Chính sách vận chuyển / Giới thiệu" (chép từ sản phẩm khác, link sai /612-554-8415, giải quyết tranh chấp tại TP Hồ Chí Minh, hiệu lực 28/06/2023) → thay bằng link tới 9 trang mới
 - Thêm ô đồng ý vào **khoảng 6 form** trên trang (xem Việc cần làm số 3).
-- Thay toàn bộ chân trang cũ (thiếu ngày cấp, nơi cấp, người đại diện, email và link 9 chính sách) bằng chân trang ở mục 4.
+- Thay toàn bộ chân trang cũ (đang ghi thông tin S99, thiếu ngày cấp, nơi cấp, người đại diện, email và link 9 chính sách) bằng chân trang ở mục 4.
 
 ## 4. Chân trang
 
-**CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99**
+**CÔNG TY CỔ PHẦN DƯỢC MINH DUY**
 
-MST/Mã số doanh nghiệp: 0109677946 - cấp lần đầu ngày 21/06/2021 tại Phòng Đăng ký kinh doanh - Sở Kế hoạch và Đầu tư thành phố Hà Nội; đăng ký thay đổi gần nhất ngày 22/10/2026 tại Phòng Đăng ký kinh doanh và Tài chính doanh nghiệp - Sở Tài chính thành phố Hà Nội
+MST/Mã số doanh nghiệp: 0107919861 - cấp lần đầu ngày [CẦN ĐIỀN] tại [CẦN ĐIỀN]
 
-Địa chỉ: Số 11, đường Louis 1-LK1, KĐT Louis Hoàng Mai, Phường Hoàng Mai, Thành phố Hà Nội, Việt Nam
+Địa chỉ: [CẦN ĐIỀN: địa chỉ trụ sở hiện tại]
 
-Người đại diện theo pháp luật: LÊ VĂN DUY (Giám đốc)
+Người đại diện theo pháp luật: [CẦN ĐIỀN: họ tên (chức danh)]
 
 Hotline: 0364.921.321 | Email: duocminhduy2@gmail.com
 
@@ -88,7 +89,7 @@ Hotline: 0364.921.321 | Email: duocminhduy2@gmail.com
 - Điều khoản sử dụng và điều kiện giao dịch chung → /dieu-khoan
 - Quyền và nghĩa vụ của các bên → /quyen-va-nghia-vu-cua-cac-ben
 
-Dòng cuối: Sản phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh.
+Dòng cuối: Thực phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh.
 
 ## 5. Phụ lục: nội dung 9 trang chính sách (dán nguyên văn)
 
@@ -96,11 +97,11 @@ Dòng cuối: Sản phẩm này không phải là thuốc và không có tác d�
 
 #### Chính sách bảo mật thông tin cá nhân
 
-CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99 - Website www.tieuduong-dtclt.vn
+CÔNG TY CỔ PHẦN DƯỢC MINH DUY - Website www.tieuduong-dtclt.vn
 
 **Điều 1. Phạm vi áp dụng**
 
-Chính sách này quy định việc thu thập, sử dụng, lưu trữ và bảo vệ dữ liệu cá nhân của Khách hàng khi truy cập và đặt mua sản phẩm Thực phẩm bảo vệ sức khỏe Dây thìa canh lá to trên website **www.tieuduong-dtclt.vn** thuộc quyền sở hữu của **CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99** (MST: 0109677946), thực hiện theo Điều 5 Nghị định số 248/2026/NĐ-CP và pháp luật về bảo vệ dữ liệu cá nhân.
+Chính sách này quy định việc thu thập, sử dụng, lưu trữ và bảo vệ dữ liệu cá nhân của Khách hàng khi truy cập và đặt mua sản phẩm Thực phẩm bảo vệ sức khỏe Dây thìa canh lá to trên website **www.tieuduong-dtclt.vn** thuộc quyền sở hữu của **CÔNG TY CỔ PHẦN DƯỢC MINH DUY** (MST: 0107919861), thực hiện theo Điều 5 Nghị định số 248/2026/NĐ-CP và pháp luật về bảo vệ dữ liệu cá nhân.
 
 **Điều 2. Thông tin được thu thập và mục đích**
 
@@ -118,7 +119,7 @@ Chỉ các đối tượng sau được tiếp cận trong phạm vi cần thi�
 
 **Điều 5. Đơn vị quản lý thông tin và quy trình 04 bước yêu cầu xóa, hủy hoặc hạn chế xử lý dữ liệu**
 
-Đơn vị quản lý: **CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99** (MST: 0109677946); địa chỉ: Số 11, đường Louis 1-LK1, KĐT Louis Hoàng Mai, Phường Hoàng Mai, Thành phố Hà Nội, Việt Nam; điện thoại: 0364.921.321; email: duocminhduy2@gmail.com.
+Đơn vị quản lý: **CÔNG TY CỔ PHẦN DƯỢC MINH DUY** (MST: 0107919861); địa chỉ: [CẦN ĐIỀN: địa chỉ trụ sở hiện tại theo ĐKDN; bản công bố 2019 ghi: Số nhà 61, ngõ 12, đường Lương Khánh Thiện, tổ 60, phường Tương Mai, quận Hoàng Mai, Hà Nội]; điện thoại: 0364.921.321; email: duocminhduy2@gmail.com.
 
 Khách hàng có quyền yêu cầu xem, chỉnh sửa, hạn chế xử lý, xóa hoặc hủy dữ liệu cá nhân theo 04 bước:
 
@@ -140,11 +141,11 @@ Chính sách này có hiệu lực kể từ ngày đăng tải công khai trên
 
 #### Cơ chế tiếp nhận và giải quyết phản ánh, khiếu nại
 
-CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99 - Website www.tieuduong-dtclt.vn
+CÔNG TY CỔ PHẦN DƯỢC MINH DUY - Website www.tieuduong-dtclt.vn
 
 **Điều 1. Kênh tiếp nhận**
 
-Thực hiện Điều 7 Nghị định số 248/2026/NĐ-CP, **CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99** (MST: 0109677946) tiếp nhận phản ánh, yêu cầu, khiếu nại của Khách hàng qua: (1) Hotline/Zalo: **0364.921.321** (08:00 - 17:00, Thứ Hai - Thứ Bảy); (2) Email: **duocminhduy2@gmail.com** (24/7); (3) Form liên hệ trên website www.tieuduong-dtclt.vn (24/7); (4) Trực tiếp tại: Số 11, đường Louis 1-LK1, KĐT Louis Hoàng Mai, Phường Hoàng Mai, Thành phố Hà Nội, Việt Nam.
+Thực hiện Điều 7 Nghị định số 248/2026/NĐ-CP, **CÔNG TY CỔ PHẦN DƯỢC MINH DUY** (MST: 0107919861) tiếp nhận phản ánh, yêu cầu, khiếu nại của Khách hàng qua: (1) Hotline/Zalo: **0364.921.321** (08:00 - 17:00, Thứ Hai - Thứ Bảy); (2) Email: **duocminhduy2@gmail.com** (24/7); (3) Form liên hệ trên website www.tieuduong-dtclt.vn (24/7); (4) Trực tiếp tại: [CẦN ĐIỀN: địa chỉ trụ sở hiện tại theo ĐKDN; bản công bố 2019 ghi: Số nhà 61, ngõ 12, đường Lương Khánh Thiện, tổ 60, phường Tương Mai, quận Hoàng Mai, Hà Nội].
 
 **Điều 2. Quy trình giải quyết 04 bước**
 
@@ -171,7 +172,7 @@ Chính sách này có hiệu lực kể từ ngày đăng tải công khai trên
 
 #### Chính sách giá
 
-CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99 - Website www.tieuduong-dtclt.vn
+CÔNG TY CỔ PHẦN DƯỢC MINH DUY - Website www.tieuduong-dtclt.vn
 
 **Điều 1. Nguyên tắc niêm yết giá**
 
@@ -203,7 +204,7 @@ Chính sách này có hiệu lực kể từ ngày đăng tải công khai trên
 
 #### Chính sách thanh toán
 
-CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99 - Website www.tieuduong-dtclt.vn
+CÔNG TY CỔ PHẦN DƯỢC MINH DUY - Website www.tieuduong-dtclt.vn
 
 **Điều 1. Phương thức thanh toán**
 
@@ -223,11 +224,11 @@ Chính sách này có hiệu lực kể từ ngày đăng tải công khai trên
 
 #### Điều kiện, hạn chế trong việc cung cấp hàng hóa
 
-CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99 - Website www.tieuduong-dtclt.vn
+CÔNG TY CỔ PHẦN DƯỢC MINH DUY - Website www.tieuduong-dtclt.vn
 
 **Điều 1. Hàng hóa cung cấp**
 
-Thực hiện Điều 9 Nghị định số 248/2026/NĐ-CP, **CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99** (MST: 0109677946) cung cấp sản phẩm **Thực phẩm bảo vệ sức khỏe Dây thìa canh lá to** trên website www.tieuduong-dtclt.vn. Thông tin sản phẩm:
+Thực hiện Điều 9 Nghị định số 248/2026/NĐ-CP, **CÔNG TY CỔ PHẦN DƯỢC MINH DUY** (MST: 0107919861) cung cấp sản phẩm **Thực phẩm bảo vệ sức khỏe Dây thìa canh lá to** trên website www.tieuduong-dtclt.vn. Thông tin sản phẩm:
 
 - Loại sản phẩm: thực phẩm bảo vệ sức khỏe. **Sản phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh.**
 
@@ -249,7 +250,7 @@ Thực hiện Điều 9 Nghị định số 248/2026/NĐ-CP, **CÔNG TY CỔ PH�
 
 - Cơ sở sản xuất: Chi nhánh Công ty Cổ phần Dược phẩm Syntech - Nhà máy Hải Dương, địa chỉ: Lô CN 3, cụm Công nghiệp Ba Hàng, xã Nam Đồng, thành phố Hải Dương, tỉnh Hải Dương, Việt Nam. Xuất xứ: Việt Nam.
 
-- Tổ chức công bố và chịu trách nhiệm về sản phẩm: Công ty Cổ phần Dược Minh Duy (MSDN 0107919861). CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99 là đơn vị phân phối sản phẩm trên website www.tieuduong-dtclt.vn.
+- Tổ chức công bố và chịu trách nhiệm về sản phẩm: CÔNG TY CỔ PHẦN DƯỢC MINH DUY (MSDN 0107919861).
 
 **Điều 2. Điều kiện và hạn chế**
 
@@ -267,7 +268,7 @@ Chính sách này có hiệu lực kể từ ngày đăng tải công khai trên
 
 #### Chính sách giao hàng, đổi trả và hoàn tiền
 
-CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99 - Website www.tieuduong-dtclt.vn
+CÔNG TY CỔ PHẦN DƯỢC MINH DUY - Website www.tieuduong-dtclt.vn
 
 **Điều 1. Phương thức và thời gian giao hàng**
 
@@ -309,7 +310,7 @@ Chính sách này có hiệu lực kể từ ngày đăng tải công khai trên
 
 #### Hình thức hỗ trợ trực tuyến
 
-CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99 - Website www.tieuduong-dtclt.vn
+CÔNG TY CỔ PHẦN DƯỢC MINH DUY - Website www.tieuduong-dtclt.vn
 
 **Điều 1. Các kênh hỗ trợ trực tuyến**
 
@@ -332,11 +333,11 @@ Chính sách này có hiệu lực kể từ ngày đăng tải công khai trên
 
 #### Điều khoản sử dụng và điều kiện giao dịch chung
 
-CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99 - Website www.tieuduong-dtclt.vn
+CÔNG TY CỔ PHẦN DƯỢC MINH DUY - Website www.tieuduong-dtclt.vn
 
 **Điều 1. Phạm vi áp dụng**
 
-Điều khoản này áp dụng cho mọi giao dịch đặt mua sản phẩm Thực phẩm bảo vệ sức khỏe Dây thìa canh lá to trên website **www.tieuduong-dtclt.vn** của **CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99** (MST: 0109677946), theo Luật Thương mại điện tử năm 2025 và Nghị định số 248/2026/NĐ-CP. Khi đặt hàng, Khách hàng xác nhận đã đọc và đồng ý với Điều khoản này.
+Điều khoản này áp dụng cho mọi giao dịch đặt mua sản phẩm Thực phẩm bảo vệ sức khỏe Dây thìa canh lá to trên website **www.tieuduong-dtclt.vn** của **CÔNG TY CỔ PHẦN DƯỢC MINH DUY** (MST: 0107919861), theo Luật Thương mại điện tử năm 2025 và Nghị định số 248/2026/NĐ-CP. Khi đặt hàng, Khách hàng xác nhận đã đọc và đồng ý với Điều khoản này.
 
 **Điều 2. Trình tự đặt hàng, rà soát đơn và giao kết hợp đồng (Điều 12 Luật TMĐT 2025)**
 
@@ -366,13 +367,13 @@ Chính sách này có hiệu lực kể từ ngày đăng tải công khai trên
 
 #### Quyền và nghĩa vụ của các bên
 
-CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99 - Website www.tieuduong-dtclt.vn
+CÔNG TY CỔ PHẦN DƯỢC MINH DUY - Website www.tieuduong-dtclt.vn
 
 **Điều 1. Các bên tham gia giao dịch**
 
 Văn bản này quy định quyền và nghĩa vụ của các bên khi giao dịch trên website **www.tieuduong-dtclt.vn**, theo Điều 6 Nghị định số 248/2026/NĐ-CP và khoản 1 Điều 11 Luật Thương mại điện tử năm 2025.
 
-1. **Bên bán:** CÔNG TY CỔ PHẦN ĐẦU TƯ VÀ CÔNG NGHỆ S99; mã số doanh nghiệp/MST: 0109677946, cấp lần đầu ngày 21/06/2021 tại Phòng Đăng ký kinh doanh - Sở Kế hoạch và Đầu tư thành phố Hà Nội; đăng ký thay đổi gần nhất ngày 22/10/2026 tại Phòng Đăng ký kinh doanh và Tài chính doanh nghiệp - Sở Tài chính thành phố Hà Nội; địa chỉ trụ sở: Số 11, đường Louis 1-LK1, KĐT Louis Hoàng Mai, Phường Hoàng Mai, Thành phố Hà Nội, Việt Nam; người đại diện theo pháp luật: LÊ VĂN DUY (Giám đốc); điện thoại: 0364.921.321; email: duocminhduy2@gmail.com.
+1. **Bên bán:** CÔNG TY CỔ PHẦN DƯỢC MINH DUY; mã số doanh nghiệp/MST: 0107919861, cấp lần đầu ngày [CẦN ĐIỀN: ngày đăng ký lần đầu trên Giấy CN ĐKDN của Dược Minh Duy] tại [CẦN ĐIỀN: nơi cấp lần đầu][CẦN ĐIỀN: lần thay đổi gần nhất: ngày, nơi cấp - nếu có]; địa chỉ trụ sở: [CẦN ĐIỀN: địa chỉ trụ sở hiện tại theo ĐKDN; bản công bố 2019 ghi: Số nhà 61, ngõ 12, đường Lương Khánh Thiện, tổ 60, phường Tương Mai, quận Hoàng Mai, Hà Nội]; người đại diện theo pháp luật: [CẦN ĐIỀN: họ tên người đại diện theo pháp luật hiện tại; bản công bố 2019 do Giám đốc LÊ VĂN DUY ký] ([CẦN ĐIỀN: chức danh]); điện thoại: 0364.921.321; email: duocminhduy2@gmail.com.
 
 2. **Người mua (Khách hàng):** cá nhân từ đủ 18 tuổi hoặc tổ chức đặt mua sản phẩm trên website.
 
